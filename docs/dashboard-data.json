@@ -1517,7 +1517,7 @@
       "id": "S-125",
       "date": "2026-12-01",
       "phase": "Phase 6",
-      "action": "User approved section 8.12 with the screen shake (D-075). Implementing: level curves, sample choice and play time per sound, CurrentAmplitude, CurrentShakeAmplitudeForPosition, wwise_test amplitude",
+      "action": "User approved section 8.12 with the screen shake (D-075). Implemented (builds p66-p68): level curves per original sample (idWaveFile; .ogg decoded with stb_vorbis since s_realTimeDecoding leaves it raw; 47 samples in 92 ms), a level-sound list per emitter kept apart from the Wwise playing IDs (the level does not depend on the Wwise project), OpenAL's sample choice and walk (the loop start shift is not applied, as OpenAL never applies it in practice; deviation from the design text), CurrentAmplitude, CurrentShakeAmplitudeForPosition, wwise_test amplitude. Implicit shaders keep no decl text: their sample is the shader name + .wav. Test Underground_AfterCutscene: lift door light lit and flickering under Wwise (light_flicker_101 0.55-0.66, light_broken_01 about 0.75), same pattern as OpenAL in screenshots; s_constantAmplitude 1 gives 1.0. Shake: scripted explosions give 0.001 (correct path), but not verified with a close explosion (console barrel did not explode). Known gap: a freed emitter drops its level sounds, so shakes of projectiles and barrels removed on explosion are lost; fix next (keep one-shots with shakes in the world). Also: sounds whose event is missing are not in savegames, so their light level is lost after a load",
       "result": "In progress",
       "decision": "D-075",
       "notes": ""

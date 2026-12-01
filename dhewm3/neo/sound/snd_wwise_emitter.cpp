@@ -31,6 +31,8 @@ idSoundEmitterWwise::idSoundEmitterWwise( idSoundWorldWwise *world, int index ) 
 	origin.Zero();
 	listenerId = 0;
 	memset( &parms, 0, sizeof( parms ) );
+	ampMsec = -1;
+	ampValue = 0.0f;
 	WwiseSDK::RegisterObject( gameObjectID );
 }
 
@@ -53,6 +55,8 @@ void idSoundEmitterWwise::Revive( void ) {
 	listenerId = 0;
 	memset( &parms, 0, sizeof( parms ) );
 	playing.Clear();
+	levelSounds.Clear();
+	ampMsec = -1;
 	WwiseSDK::SetScalingFactor( gameObjectID, 1.0f );
 }
 
@@ -78,6 +82,8 @@ void idSoundEmitterWwise::Free( bool immediate ) {
 		}
 	}
 	playing.Clear();
+	levelSounds.Clear();
+	ampMsec = -1;
 	alive = false;
 }
 
@@ -205,6 +211,30 @@ int idSoundEmitterWwise::PostShader( const idSoundShader *shader, const s_channe
 		StopSound( channel );
 	}
 
+	// The level OpenAL would measure (section 8.12), whether or not the Wwise project has the event.
+	// OpenAL has 8 channels per emitter: one-shots no light asks about are dropped oldest first.
+	if ( levelSounds.Num() >= MAX_SAVED_SOUNDS ) {
+		int drop = 0;
+		for ( int i = 0; i < levelSounds.Num(); i++ ) {
+			if ( !( levelSounds[i].parms.soundShaderFlags & SSF_LOOPING ) ) {
+				drop = i;
+				break;
+			}
+		}
+		levelSounds.RemoveIndex( drop );
+	}
+	levelSound_t level;
+	level.channel = channel;
+	level.shader = shader;
+	level.parms = merged;
+	level.diversity = diversity;
+	level.startMsec = world->GameMsec();
+	level.resolved = false;
+	level.first = NULL;
+	level.loop = NULL;
+	levelSounds.Append( level );
+	ampMsec = -1;
+
 	const bool atListener = listenersOwn || ( merged.soundShaderFlags & SSF_GLOBAL ) != 0;
 	const unsigned long long objectID = atListener ? WwiseSDK::AtListenerObjectID() : gameObjectID;
 	// An event in no bank is not posted (one warning per shader, listed by wwise_missing).
@@ -316,9 +346,20 @@ void idSoundEmitterWwise::ModifySound( const s_channelType channel, const soundS
 			OverrideParms( playing[i].parms, *parms, playing[i].parms );	// as OpenAL keeps it for the savegame
 		}
 	}
+	for ( int i = 0; i < levelSounds.Num(); i++ ) {
+		if ( channel == SCHANNEL_ANY || levelSounds[i].channel == channel ) {
+			OverrideParms( levelSounds[i].parms, *parms, levelSounds[i].parms );
+		}
+	}
 }
 
 void idSoundEmitterWwise::StopSound( const s_channelType channel ) {
+	for ( int i = levelSounds.Num() - 1; i >= 0; i-- ) {
+		if ( channel == SCHANNEL_ANY || levelSounds[i].channel == channel ) {
+			levelSounds.RemoveIndex( i );
+		}
+	}
+	ampMsec = -1;
 	if ( channel == SCHANNEL_ANY ) {
 		WwiseSDK::StopObject( gameObjectID );
 		for ( int i = 0; i < playing.Num(); i++ ) {
@@ -456,7 +497,11 @@ bool idSoundEmitterWwise::RestartSound( const savedSound_t &saved ) {
 
 	// allowSlow is not in the savegame (OpenAL does not keep it either)
 	int playingIndex = -1;
+	const int levelsBefore = levelSounds.Num();
 	PostShader( saved.shader, (s_channelType)saved.channel, saved.diversity, saved.parms.soundShaderFlags, true, saved.parms, &playingIndex );
+	if ( levelSounds.Num() > levelsBefore && saved.elapsedMs > 0 ) {
+		levelSounds[ levelSounds.Num() - 1 ].startMsec -= saved.elapsedMs;	// the level carries on where it was
+	}
 	if ( playingIndex < 0 ) {
 		return false;
 	}
@@ -524,9 +569,165 @@ bool idSoundEmitterWwise::CurrentlyPlaying( void ) const {
 	return playing.Num() > 0;
 }
 
-// Amplitude-driven effects (light flicker with sound): no Wwise equivalent yet (triage item).
+/*
+================
+Sound-reactive lights and screen shake (section 8.12, D-075)
+
+OpenAL's idSoundWorldLocal::FindAmplitude, from the level curves of the original samples
+(idSoundSystemWwise::LevelCurve) instead of the samples OpenAL mixes:
+- the sample is chosen from the diversity as OpenAL does: the lead-in of that entry if the
+  shader has one, else the entry; a looping sound then loops entries[0]
+- a looping sound starts at its start (OpenAL's loop start shift is never applied in practice)
+- a light (no listener) takes the raw level; the shake weights each sound with shakes by
+  its volume, the distance rule and shakes
+- the spans of the sounds are added (OpenAL adds the samples, then takes the span)
+- value: atan( span / 32767 ) / 45 degrees
+================
+*/
+
+// idSoundSystemLocal::dB2Scale (the OpenAL table is 2 ^ ( dB / 6 ), 0 at -60 dB)
+static float LevelDbToScale( float dB ) {
+	if ( dB == 0.0f ) {
+		return 1.0f;
+	}
+	if ( dB <= -60.0f ) {
+		return 0.0f;
+	}
+	return idMath::Pow( 2.0f, dB * ( 1.0f / 6.0f ) );
+}
+
+static float LevelFromSpan( float span ) {
+	return idMath::ATan( span / 32767.0f ) / DEG2RAD( 45.0f );
+}
+
+int idSoundEmitterWwise::LevelSpan( levelSound_t &sound, int nowMsec, bool *ended ) const {
+	*ended = false;
+	if ( sound.parms.soundShaderFlags & SSF_NO_FLICKER ) {
+		return 65534;		// OpenAL fills the buffer with +-32767
+	}
+	if ( !sound.resolved ) {
+		sound.resolved = true;
+		idStrList leadins, entries;
+		soundSystemWwise.ShaderSampleNames( sound.shader, leadins, entries );
+		if ( entries.Num() > 0 ) {
+			int choice = (int)( sound.diversity * entries.Num() );
+			if ( choice < 0 || choice >= entries.Num() ) {
+				choice = 0;
+			}
+			sound.first = soundSystemWwise.LevelCurve( choice < leadins.Num() ? leadins[choice].c_str() : entries[choice].c_str() );
+			sound.loop = soundSystemWwise.LevelCurve( entries[0].c_str() );
+		}
+	}
+	int offset = (int)( (long long)( nowMsec - sound.startMsec ) * 44100 / 1000 );
+	if ( offset < 0 ) {
+		return 0;			// OpenAL fills a negative offset with silence
+	}
+	const wwiseLevelCurve_t *curve = sound.first;
+	if ( curve == NULL ) {
+		*ended = true;
+		return 0;
+	}
+	if ( offset >= curve->length44k ) {
+		if ( !( sound.parms.soundShaderFlags & SSF_LOOPING ) || sound.loop == NULL || sound.loop->length44k <= 0 ) {
+			*ended = true;
+			return 0;
+		}
+		offset = ( offset - curve->length44k ) % sound.loop->length44k;
+		curve = sound.loop;
+	}
+	const int window = Min( offset / idSoundSystemWwise::LEVEL_WINDOW, curve->spans.Num() - 1 );
+	return window >= 0 ? curve->spans[window] : 0;
+}
+
+float idSoundEmitterWwise::FindLevel( const idVec3 *listenerPos ) {
+	const int now = world->GameMsec();
+	float dlen = 1.0f;
+	if ( listenerPos != NULL ) {
+		dlen = ( origin - *listenerPos ).Length() * DOOM_TO_METERS;
+	}
+	float sum = 0.0f;
+	bool any = false;
+	for ( int i = levelSounds.Num() - 1; i >= 0; i-- ) {
+		levelSound_t &sound = levelSounds[i];
+		const soundShaderParms_t &p = sound.parms;
+		float volume = 1.0f;
+		if ( listenerPos != NULL ) {
+			if ( p.shakes <= 0.0f ) {
+				continue;
+			}
+			volume = LevelDbToScale( p.volume ) * p.shakes;
+			if ( !( p.soundShaderFlags & SSF_GLOBAL ) ) {
+				if ( dlen >= p.maxDistance ) {
+					volume = 0.0f;
+				} else if ( dlen > p.minDistance ) {
+					float frac = idMath::ClampFloat( 0.0f, 1.0f, 1.0f - ( ( dlen - p.minDistance ) / ( p.maxDistance - p.minDistance ) ) );
+					if ( cvarSystem->GetCVarBool( "s_quadraticFalloff" ) ) {
+						frac *= frac;
+					}
+					volume *= frac;
+				}
+			}
+		}
+		bool ended = false;
+		const int span = LevelSpan( sound, now, &ended );
+		if ( ended ) {
+			levelSounds.RemoveIndex( i );	// a one-shot that OpenAL would have finished
+			continue;
+		}
+		if ( volume <= 0.0f ) {
+			continue;
+		}
+		sum += volume * span;
+		any = true;
+	}
+	return any ? LevelFromSpan( sum ) : 0.0f;
+}
+
 float idSoundEmitterWwise::CurrentAmplitude( void ) {
-	return 0.0f;
+	const float constant = cvarSystem->GetCVarFloat( "s_constantAmplitude" );
+	if ( constant >= 0.0f ) {
+		return constant;
+	}
+	if ( levelSounds.Num() == 0 ) {
+		return 0.0f;
+	}
+	// one value per game frame, as OpenAL keeps one per sound tick
+	const int now = world->GameMsec();
+	if ( ampMsec == now ) {
+		return ampValue;
+	}
+	ampMsec = now;
+	ampValue = FindLevel( NULL );
+	return ampValue;
+}
+
+float idSoundEmitterWwise::ShakeAmplitude( const idVec3 &listenerPos ) {
+	if ( levelSounds.Num() == 0 ) {
+		return 0.0f;
+	}
+	return FindLevel( &listenerPos );
+}
+
+void idSoundEmitterWwise::PrintLevel( void ) {
+	const int now = world->GameMsec();
+	common->Printf( "emitter %d: %d level sounds at game time %d ms\n", index, levelSounds.Num(), now );
+	for ( int i = 0; i < levelSounds.Num(); i++ ) {
+		levelSound_t &sound = levelSounds[i];
+		bool ended = false;
+		const int span = LevelSpan( sound, now, &ended );
+		common->Printf( "  channel %d %s: diversity %.2f, %d ms in, span %d%s%s%s, shakes %.2f\n", sound.channel,
+			sound.shader ? sound.shader->GetName() : "?", sound.diversity, now - sound.startMsec, span,
+			( sound.parms.soundShaderFlags & SSF_LOOPING ) ? ", loops" : "",
+			( sound.parms.soundShaderFlags & SSF_NO_FLICKER ) ? ", no_flicker" : "",
+			ended ? ", ended" : "", sound.parms.shakes );
+		idStrList leadins, entries;
+		soundSystemWwise.ShaderSampleNames( sound.shader, leadins, entries );
+		common->Printf( "    %d lead-ins, %d entries%s%s; first %d, loop %d samples (44.1 kHz)\n", leadins.Num(), entries.Num(),
+			entries.Num() ? ": " : "", entries.Num() ? entries[0].c_str() : "",
+			sound.first ? sound.first->length44k : -1, sound.loop ? sound.loop->length44k : -1 );
+	}
+	ampMsec = -1;
+	common->Printf( "  CurrentAmplitude %.3f\n", CurrentAmplitude() );
 }
 
 int idSoundEmitterWwise::Index( void ) const {

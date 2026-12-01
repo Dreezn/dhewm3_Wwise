@@ -31,6 +31,12 @@ Files:
 
 class idSoundWorldWwise;
 
+// OpenAL's level of one original sample (section 8.12, D-075), see idSoundSystemWwise::LevelCurve.
+struct wwiseLevelCurve_t {
+	idList<unsigned short> spans;			// peak-to-peak span per 512-sample window at 44.1 kHz, 0..65535
+	int					length44k;			// the sample's length in 44.1 kHz samples, as OpenAL counts it
+};
+
 /*
 ===================================================================================
 
@@ -179,7 +185,37 @@ public:
 	// Event name for a sound shader: Play_ + shader name, other than [A-Za-z0-9_] becomes _ (D-052).
 	static void				EventNameForShader( const char *shaderName, idStr &eventName );
 
+	// Screen shake of this emitter at a listener position (section 8.12): OpenAL's FindAmplitude
+	// with the shader volume, the distance rule and shakes. 0 when nothing with shakes plays.
+	float					ShakeAmplitude( const idVec3 &listenerPos );
+	// wwise_test amplitude: the level sounds of this emitter and the current value.
+	void					PrintLevel( void );
+	int						NumLevelSounds( void ) const { return levelSounds.Num(); }
+
 private:
+	// What OpenAL would measure for a light (section 8.12, D-075): one entry per sound started,
+	// kept apart from the Wwise playing IDs so the level does not depend on the Wwise project
+	// (a missing event, or a Wwise source shorter or longer than the original).
+	struct levelSound_t {
+		int					channel;
+		const idSoundShader *shader;
+		soundShaderParms_t	parms;				// merged, changed by ModifySound
+		float				diversity;
+		int					startMsec;			// world game time of the start (minus the saved play position)
+		bool				resolved;			// the curves below were looked up
+		const wwiseLevelCurve_t *first;	// the lead-in, or the entry chosen from the diversity
+		const wwiseLevelCurve_t *loop;	// entries[0], looped after the first one
+	};
+	// The span (0..65534) of one level sound at a game time; *ended: a one-shot past its end.
+	int						LevelSpan( levelSound_t &sound, int nowMsec, bool *ended ) const;
+	// OpenAL's FindAmplitude over the level sounds: listenerPos NULL for a light (raw level),
+	// else the shake (volume, distance, shakes; shakes-only sounds).
+	float					FindLevel( const idVec3 *listenerPos );
+
+	idList<levelSound_t>	levelSounds;
+	int						ampMsec;			// cached CurrentAmplitude: game time of the value (-1: none)
+	float					ampValue;
+
 	// one started event: the dhewm3 channel it was started on, its Wwise playing ID, when it was
 	// posted, the game object it was posted on, and the shader's own volume (for RTPC_Volume)
 	struct playingSound_t {
@@ -263,6 +299,8 @@ public:
 
 	// used by idSoundSystemWwise and idSoundEmitterWwise
 	int						WorldNumber( void ) const { return worldNumber; }
+	int						GameMsec( void ) const { return gameMsec; }
+	int						NumEmitters( void ) const { return emitters.Num(); }
 	const idVec3 &			ListenerOrigin( void ) const { return listenerOrigin; }
 	const idMat3 &			ListenerAxis( void ) const { return listenerAxis; }
 	int						ListenerId( void ) const { return listenerId; }
@@ -438,6 +476,20 @@ public:
 	// s_volume_dB as RTPC_MasterVolume when it changed (D-069); the current value in dB.
 	void					ApplyMasterVolume( void );
 	float					MasterVolume( void ) const;
+
+	// Sound-reactive lights and screen shake (section 8.12, D-075): OpenAL's level of the original
+	// Doom samples, measured by the game, never by Wwise.
+	static const int		LEVEL_WINDOW = 512;	// 44.1 kHz samples per value (OpenAL's AMPLITUDE_SAMPLES)
+	typedef wwiseLevelCurve_t levelCurve_t;
+	// The curve of a sample file (read once with idWaveFile, .wav or .ogg); NULL if it cannot be read.
+	const levelCurve_t *	LevelCurve( const char *sampleName );
+	// The lead-in and loop sample names of a shader, from its decl text (Wwise mode has no sample cache).
+	void					ShaderSampleNames( const idSoundShader *shader, idStrList &leadins, idStrList &entries ) const;
+	void					PrintLevelStats( void ) const;
+private:
+	idHashTable<levelCurve_t *> levelCurves;	// lower-case sample name; NULL: could not be read
+	int						levelCurveMs;		// time spent reading samples for curves
+public:
 private:
 };
 

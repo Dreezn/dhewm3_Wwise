@@ -21,6 +21,12 @@ and registers the Wwise debug console commands. See snd_wwise.h.
 
 #include "sound/snd_wwise.h"
 #include "sound/snd_wwise_sdk.h"
+// idWaveFile, the engine's .wav and .ogg reader, and stb_vorbis (level curves, section 8.12)
+#include "sound/snd_local.h"
+#define STB_VORBIS_NO_STDIO
+#define STB_VORBIS_NO_PUSHDATA_API
+#define STB_VORBIS_HEADER_ONLY
+#include "stb_vorbis.h"
 
 idSoundSystemWwise soundSystemWwise;
 
@@ -431,6 +437,25 @@ static void Wwise_Test_f( const idCmdArgs &args ) {
 		// wwise_test emitter <index>: whether that emitter of the playing world still plays (loop tests, S-117)
 		idSoundEmitter *emitter = world->EmitterForIndex( (int)a );
 		common->Printf( "wwise_test emitter %d: %s\n", (int)a, emitter == NULL ? "no such emitter" : ( emitter->CurrentlyPlaying() ? "playing" : "silent" ) );
+	} else if ( !idStr::Icmp( what, "amplitude" ) ) {
+		// wwise_test amplitude [index | -radius]: the level of one emitter, or of every emitter with
+		// level sounds within radius (default 256) of the listener; then the screen shake (section 8.12)
+		const int which = (int)a;
+		const float radius = which < 0 ? (float)-which : 256.0f;
+		for ( int i = 1; i < world->NumEmitters(); i++ ) {
+			idSoundEmitterWwise *emitter = static_cast<idSoundEmitterWwise *>( world->EmitterForIndex( i ) );
+			if ( emitter == NULL || emitter->NumLevelSounds() == 0 ) {
+				continue;
+			}
+			if ( which > 0 ? i != which : ( emitter->Origin() - world->ListenerOrigin() ).Length() > radius ) {
+				continue;
+			}
+			common->Printf( "  at ( %.0f %.0f %.0f ), %.0f units: ", emitter->Origin().x, emitter->Origin().y, emitter->Origin().z,
+				( emitter->Origin() - world->ListenerOrigin() ).Length() );
+			emitter->PrintLevel();
+		}
+		common->Printf( "  shake at the listener %.3f\n", world->CurrentShakeAmplitudeForPosition( 0, world->ListenerOrigin() ) );
+		soundSystemWwise.PrintLevelStats();
 	} else if ( idStr::Icmp( what, "mark" ) ) {
 		common->Printf( "wwise_test: unknown test %s\n", what );
 		return;
@@ -478,6 +503,7 @@ idSoundSystemWwise::idSoundSystemWwise( void ) {
 	firstUseLoads = 0;
 	firstUseMs = 0.0;
 	firstUseMaxMs = 0.0;
+	levelCurveMs = 0;
 }
 
 /*
@@ -610,7 +636,190 @@ void idSoundSystemWwise::Shutdown( void ) {
 	eventBanks.Clear();
 	eventBankIndex.Clear();
 	userBankEvents.Clear();
+	for ( int i = 0; i < levelCurves.Num(); i++ ) {
+		delete *levelCurves.GetIndex( i );
+	}
+	levelCurves.Clear();
 	common->Printf( "Wwise engine stopped\n" );
+}
+
+/*
+===============================================================================
+
+	Level curves (section 8.12, D-075)
+
+	OpenAL lights a sound-reactive light with the peak-to-peak span of the samples it plays,
+	over 512 samples at 44.1 kHz (idSoundWorldLocal::FindAmplitude). The Wwise provider measures
+	the same spans from the original sample files, read once with idWaveFile, and never asks
+	Wwise: the visuals do not depend on the Wwise project.
+
+===============================================================================
+*/
+
+// The whole .ogg as interleaved 16-bit samples (Mem_Alloc'ed into *out). Returns the count, 0 on failure.
+static int DecodeOgg( const char *name, short **out ) {
+	*out = NULL;
+	void *file = NULL;
+	const int fileSize = fileSystem->ReadFile( name, &file, NULL );
+	if ( fileSize <= 0 || file == NULL ) {
+		return 0;
+	}
+	int error = 0;
+	stb_vorbis *ov = stb_vorbis_open_memory( (const unsigned char *)file, fileSize, &error, NULL );
+	int count = 0;
+	if ( ov != NULL ) {
+		const stb_vorbis_info vi = stb_vorbis_get_info( ov );
+		const int total = stb_vorbis_stream_length_in_samples( ov ) * vi.channels;
+		if ( total > 0 ) {
+			short *data = (short *)Mem_Alloc( total * sizeof( short ) );
+			while ( count < total ) {
+				// returns samples per channel
+				const int got = stb_vorbis_get_samples_short_interleaved( ov, vi.channels, data + count, total - count );
+				if ( got <= 0 ) {
+					break;
+				}
+				count += got * vi.channels;
+			}
+			*out = data;
+		}
+		stb_vorbis_close( ov );
+	}
+	fileSystem->FreeFile( file );
+	return count;
+}
+
+const idSoundSystemWwise::levelCurve_t *idSoundSystemWwise::LevelCurve( const char *sampleName ) {
+	idStr key = sampleName;
+	key.BackSlashesToSlashes();
+	key.ToLower();
+	levelCurve_t **found = NULL;
+	if ( levelCurves.Get( key.c_str(), &found ) ) {
+		return *found;
+	}
+	const int start = Sys_Milliseconds();
+	levelCurve_t *curve = NULL;
+	idWaveFile file;
+	waveformatex_t info;
+	if ( file.Open( key.c_str(), &info ) == 0 ) {
+		short *data = NULL;
+		int read = 0;
+		if ( info.wFormatTag == WAVE_FORMAT_TAG_OGG ) {
+			// s_realTimeDecoding (the default) leaves an .ogg undecoded: decode it here
+			idStr oggName = key;
+			oggName.SetFileExtension( ".ogg" );
+			read = DecodeOgg( oggName.c_str(), &data );
+		} else {
+			const int count = file.GetMemorySize() / (int)sizeof( short );
+			data = count > 0 ? (short *)Mem_Alloc( count * sizeof( short ) ) : NULL;
+			if ( data != NULL ) {
+				file.Read( (byte *)data, count * sizeof( short ), &read );
+				read /= sizeof( short );
+			}
+		}
+		if ( read > 0 ) {
+			// OpenAL counts the interleaved stream as samples and expands 11 and 22 kHz
+			// by repeating each one (idSoundSample::LengthIn44kHzSamples)
+			const int factor = info.nSamplesPerSec == 11025 ? 4 : ( info.nSamplesPerSec == 22050 ? 2 : 1 );
+			curve = new levelCurve_t;
+			curve->length44k = read * factor;
+			const int perWindow = LEVEL_WINDOW / factor;
+			const int windows = ( read + perWindow - 1 ) / perWindow;
+			curve->spans.SetNum( windows );
+			for ( int w = 0; w < windows; w++ ) {
+				const int first = w * perWindow;
+				const int last = Min( first + perWindow, read );
+				int lo = data[first], hi = data[first];
+				for ( int i = first + 1; i < last; i++ ) {
+					if ( data[i] < lo ) {
+						lo = data[i];
+					}
+					if ( data[i] > hi ) {
+						hi = data[i];
+					}
+				}
+				curve->spans[w] = (unsigned short)( hi - lo );
+			}
+		}
+		if ( data != NULL ) {
+			Mem_Free( data );
+		}
+		file.Close();
+	}
+	if ( curve == NULL ) {
+		common->Warning( "Wwise: no level curve for '%s' (cannot read the sample)", key.c_str() );
+	}
+	levelCurveMs += Sys_Milliseconds() - start;
+	levelCurves.Set( key.c_str(), curve );
+	return curve;
+}
+
+// The decl text holds the sample names even when the shader has no sample cache (Wwise mode):
+// "leadin <file>" is a lead-in, every other .wav or .ogg token an entry (idSoundShader::ParseShader).
+void idSoundSystemWwise::ShaderSampleNames( const idSoundShader *shader, idStrList &leadins, idStrList &entries ) const {
+	leadins.Clear();
+	entries.Clear();
+	if ( shader == NULL ) {
+		return;
+	}
+	if ( shader->IsImplicit() ) {
+		// the implicit shader is the sample of the same name (idSoundShader::SetDefaultText);
+		// its generated text is not kept as decl text
+		idStr name = shader->GetName();
+		name.BackSlashesToSlashes();
+		name.DefaultFileExtension( ".wav" );
+		entries.Append( name );
+		return;
+	}
+	const int len = shader->GetTextLength();
+	char *text = (char *)Mem_Alloc( len + 1 );
+	shader->GetText( text );
+	text[len] = '\0';
+	idStr all = text;
+	Mem_Free( text );
+	bool nextIsLeadin = false;
+	int i = 0;
+	while ( i < all.Length() ) {
+		while ( i < all.Length() && ( all[i] == ' ' || all[i] == '\t' || all[i] == '\n' || all[i] == '\r' || all[i] == '{' || all[i] == '}' || all[i] == '"' ) ) {
+			i++;
+		}
+		int j = i;
+		while ( j < all.Length() && !( all[j] == ' ' || all[j] == '\t' || all[j] == '\n' || all[j] == '\r' || all[j] == '{' || all[j] == '}' || all[j] == '"' ) ) {
+			j++;
+		}
+		if ( j > i ) {
+			idStr token = all.Mid( i, j - i );
+			if ( token.Cmpn( "//", 2 ) == 0 ) {
+				// a comment runs to the end of the line
+				while ( j < all.Length() && all[j] != '\n' ) {
+					j++;
+				}
+			} else if ( nextIsLeadin ) {
+				token.BackSlashesToSlashes();
+				leadins.Append( token );
+				nextIsLeadin = false;
+			} else if ( token.Icmp( "leadin" ) == 0 ) {
+				nextIsLeadin = true;
+			} else if ( token.Find( ".wav", false ) != -1 || token.Find( ".ogg", false ) != -1 ) {
+				token.BackSlashesToSlashes();
+				entries.Append( token );
+			}
+		}
+		i = j + 1;
+	}
+}
+
+void idSoundSystemWwise::PrintLevelStats( void ) const {
+	int readable = 0;
+	int bytes = 0;
+	for ( int i = 0; i < levelCurves.Num(); i++ ) {
+		const levelCurve_t *curve = *levelCurves.GetIndex( i );
+		if ( curve != NULL ) {
+			readable++;
+			bytes += curve->spans.Num() * sizeof( unsigned short );
+		}
+	}
+	common->Printf( "level curves: %d samples (%d unreadable), %d bytes, %d ms reading\n",
+					levelCurves.Num(), levelCurves.Num() - readable, bytes, levelCurveMs );
 }
 
 /*

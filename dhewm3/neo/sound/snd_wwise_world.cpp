@@ -139,9 +139,19 @@ idSoundEmitter * idSoundWorldWwise::EmitterForIndex( int index ) {
 	return emitters[index];
 }
 
-// Screen shake from loud sounds: no Wwise equivalent yet (triage item).
+// Screen shake from loud sounds (section 8.12, D-075): OpenAL's sum over the emitters, from the
+// level curves of the original samples (idSoundEmitterWwise::ShakeAmplitude).
 float idSoundWorldWwise::CurrentShakeAmplitudeForPosition( const int time, const idVec3 &listenerPosition ) {
-	return 0.0f;
+	if ( idSoundSystemLocal::s_constantAmplitude.GetFloat() >= 0.0f ) {
+		return 0.0f;
+	}
+	float amp = 0.0f;
+	for ( int i = 1; i < emitters.Num(); i++ ) {
+		if ( emitters[i] != NULL ) {
+			amp += emitters[i]->ShakeAmplitude( listenerPosition );
+		}
+	}
+	return amp;
 }
 
 /*
