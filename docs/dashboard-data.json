@@ -1503,6 +1503,15 @@
       "result": "Waiting for approval",
       "decision": "",
       "notes": ""
+    },
+    {
+      "id": "S-124",
+      "date": "2026-12-01",
+      "phase": "Phase 6",
+      "action": "User asked whether students must add meters themselves and whether the game can measure the level. Answer: the tool would add them, but the game cannot hear a single emitter (Wwise mixes internally; only effects inside the project publish levels). User: the ideal assignment is a new Wwise project from scratch, so metering or routing is not useful; chose B, lights baked from the original content (D-074). Working out the B details",
+      "result": "In progress",
+      "decision": "D-074",
+      "notes": ""
     }
   ],
   "decisions": [
@@ -1667,6 +1676,15 @@
       "reason": "User asked for a clear indication of the running engine, in the s_drawSounds view",
       "status": "Accepted",
       "revisit": "Screenshots under both engines"
+    },
+    {
+      "id": "D-074",
+      "date": "2026-12-01",
+      "category": "Audio design",
+      "decision": "Sound-reactive lights (section 8.12, Q-25 B): the light level comes from the original Doom samples, as OpenAL measures it, not from Wwise. The sound a student builds in Wwise no longer changes any visuals",
+      "reason": "The ideal assignment is a new Wwise project made from scratch, so metering or routing inside the Wwise project is not useful",
+      "status": "Accepted",
+      "revisit": "Underground lift door light lit and flickering under Wwise"
     },
     {
       "id": "D-001",
@@ -2155,12 +2173,5 @@
       "revisit": "Proceed gate changes"
     }
   ],
-  "questions": [
-    {
-      "id": "Q-25",
-      "question": "Sound-reactive lights (section 8.12): A (recommended): a Meter effect on each light sound writes RTPC_Amplitude per game object, the provider reads it (Wwise-native, students see and tune it). B: precomputed envelopes from the original samples (exact OpenAL numbers, Wwise not involved). Also: include the screen shake (120 shakes shaders, same meter) in this step, or later",
-      "status": "Open",
-      "answer": ""
-    }
-  ]
+  "questions": []
 }
