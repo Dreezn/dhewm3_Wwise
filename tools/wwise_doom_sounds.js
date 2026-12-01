@@ -13,9 +13,9 @@
  *
  * What it builds (re-running replaces the generated objects):
  *   Game Parameters \Game Parameters\Doom: RTPC_Volume, RTPC_Fade, RTPC_Spatialization,
- *                   RTPC_SoundClass0..3, RTPC_Slowmo (set by the game, section 8.5)
+ *                   RTPC_SoundClass0..3, RTPC_Slowmo (set by the game, section 8.5), RTPC_MasterVolume (D-069)
  *   States          \States\Doom\EnviroSuit (Off, On)
- *   Buses           Master Audio Bus\Doom\SoundClass_0..3 (shader soundClass; volume = RTPC_SoundClass<n>)
+ *   Buses           Master Audio Bus (volume = RTPC_MasterVolume), Master Audio Bus\Doom\SoundClass_0..3 (shader soundClass; volume = RTPC_SoundClass<n>)
  *   Attenuations    \Attenuations\Doom: one per (minDistance, maxDistance, omnidirectional, volume cap)
  *   Actor-Mixer     \Actor-Mixer Hierarchy\Doom_<group> (work unit) \ <group> (actor-mixer with the RTPCs)
  *                     \ <shader> random container (samples), or sequence container (lead-in, then loop)
@@ -84,6 +84,7 @@ const GAME_PARAMETERS = [
   ['RTPC_SoundClass2', -96, 0, 0, 'dB, FadeSoundClasses( 2 ): bus SoundClass_2. Global'],
   ['RTPC_SoundClass3', -96, 0, 0, 'dB, FadeSoundClasses( 3 ): bus SoundClass_3. Global'],
   ['RTPC_Slowmo', 0.1, 1, 1, 'Slow motion speed (Resurrection of Evil); 1 = normal. Bound to pitch. Global'],
+  ['RTPC_MasterVolume', -96, 12, 0, 'dB, the main volume of the game (s_volume_dB, the volume slider in the menus): Master Audio Bus volume. Global (D-069)'],
 ];
 // y = x in dB, one point per dB. Wwise interpolates a volume (dB) curve's 'Linear' segments in gain,
 // not in dB, so a two-point -96..0 curve gave -2 dB for -20 (S-093). Dense points keep it exact.
@@ -219,6 +220,8 @@ async function build(w, groups) {
   await w.call('ak.wwise.core.object.set', { onNameConflict: 'merge', objects: [{ object: P('Game Parameters', 'Doom'), children: GAME_PARAMETERS.map(([name, min, max, def, notes]) => ({ type: 'GameParameter', name, notes, '@Min': min, '@Max': max, '@InitialValue': def })) }] });
   await w.call('ak.wwise.core.object.set', { onNameConflict: 'merge', objects: [{ object: P('States', 'Doom'), children: [{ type: 'StateGroup', name: 'EnviroSuit', notes: 'SetEnviroSuit (Resurrection of Evil). Not bound to an effect yet', children: [{ type: 'State', name: 'Off' }, { type: 'State', name: 'On' }] }] }] });
   await w.call('ak.wwise.core.object.set', { onNameConflict: 'merge', objects: [{ object: MASTER_BUS, children: [{ type: 'Bus', name: 'Doom', children: [0, 1, 2, 3].map((n) => ({ type: 'Bus', name: `SoundClass_${n}`, notes: `Doom sound class ${n} (shader soundClass, FadeSoundClasses)` })) }] }] });
+  // Master volume (D-069): RTPC_MasterVolume drives the Master Audio Bus volume, which every Doom sound passes.
+  await w.call('ak.wwise.core.object.set', { objects: [{ object: MASTER_BUS, '@RTPC': [{ type: 'RTPC', name: '', '@Curve': LINEAR_DB(-96, 12), '@PropertyName': 'BusVolume', '@ControlInput': GP('RTPC_MasterVolume') }] }], listMode: 'replaceAll' });
   await setBatched(w, [0, 1, 2, 3].map((n) => ({ object: CLASS_BUS(n), '@RTPC': [{ type: 'RTPC', name: '', '@Curve': LINEAR_DB(-96, 0), '@PropertyName': 'BusVolume', '@ControlInput': GP(`RTPC_SoundClass${n}`) }] })), { listMode: 'replaceAll' });
   console.log('game parameters, EnviroSuit state, buses SoundClass_0..3');
 

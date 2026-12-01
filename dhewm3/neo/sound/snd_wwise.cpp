@@ -469,6 +469,9 @@ idSoundSystemWwise::idSoundSystemWwise( void ) {
 	started = false;
 	sceneKeyChecked = false;
 	muted = false;
+	volumeCVar = NULL;
+	masterVolumeSent = 0.0f;
+	masterVolumeValid = false;
 	worldCount = 0;
 	playingWorld = NULL;
 	insideLevelLoad = false;
@@ -547,8 +550,37 @@ bool idSoundSystemWwise::Start( void ) {
 	cmdSystem->AddCommand( "wwise_test", Wwise_Test_f, CMD_FL_SOUND, "drives pause, fades, slowmo, mute and emitter settings for automated tests" );
 	cmdSystem->AddCommand( "wwise_playdirect", Wwise_PlayDirect_f, CMD_FL_SOUND, "plays a sound shader as menus do, through PlayShaderDirectly (test)" );
 
+	volumeCVar = cvarSystem->Find( "s_volume_dB" );
+	masterVolumeValid = false;
 	started = true;
+	ApplyMasterVolume();
 	return true;
+}
+
+/*
+================
+idSoundSystemWwise::ApplyMasterVolume
+
+The game's main volume (s_volume_dB, the volume slider of the menus) as the global game parameter
+RTPC_MasterVolume, in dB, bound to the Master Audio Bus volume by the content tool (D-069). Sent only
+when the value changes. Called from the sound tick, so the menus' slider works outside a map too.
+================
+*/
+void idSoundSystemWwise::ApplyMasterVolume( void ) {
+	if ( !started || volumeCVar == NULL ) {
+		return;
+	}
+	const float dB = volumeCVar->GetFloat();
+	if ( masterVolumeValid && dB == masterVolumeSent ) {
+		return;
+	}
+	WwiseSDK::SetGlobalRTPC( "RTPC_MasterVolume", dB, 0 );
+	masterVolumeSent = dB;
+	masterVolumeValid = true;
+}
+
+float idSoundSystemWwise::MasterVolume( void ) const {
+	return volumeCVar != NULL ? volumeCVar->GetFloat() : 0.0f;
 }
 
 void idSoundSystemWwise::Init( void ) {
@@ -1060,6 +1092,7 @@ The SDK requires RenderAudio once per frame: it processes the queued commands.
 */
 int idSoundSystemWwise::AsyncUpdate( int time ) {
 	if ( started ) {
+		ApplyMasterVolume();
 		WwiseSDK::RenderAudio();
 	}
 	return 0;

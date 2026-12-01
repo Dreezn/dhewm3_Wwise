@@ -1472,8 +1472,8 @@
       "id": "S-120",
       "date": "2026-12-01",
       "phase": "Phase 5",
-      "action": "User marked Phase 5 done (its last step, a full map heard through Wwise, is the user's mc_underground play-through; the missing scene sounds it found were fixed in S-117). Started D-069: master volume (s_volume_dB) as the global game parameter RTPC_MasterVolume",
-      "result": "In progress",
+      "action": "User marked Phase 5 done (its last step, a full map heard through Wwise, is the user's mc_underground play-through; the missing scene sounds it found were fixed in S-117). Started D-069: master volume (s_volume_dB) as the global game parameter RTPC_MasterVolume. Content: tools/wwise_doom_sounds.js adds RTPC_MasterVolume (-96 to 12 dB, default 0) and binds it to the Master Audio Bus volume (linear dB curve); doom_events.txt lists it. Code: idSoundSystemWwise::ApplyMasterVolume sends the cvar value from the sound tick (AsyncUpdate) when it changes, and once at Start, so the slider works in the menus too; the scene capture logs it at the start and on change. Attempt 1: the WAAPI server failed with 'Project migration needed', because a path glob picked the installed Wwise 2025.1.4 console; it aborted the migration, the project was not changed. Rerun with C:/Audiokinetic/Wwise2024.1.18.9194 (server up in 4 s, generation 1.5 min, 3403 events). Test on mc_underground (build p63), output capture: about -23 dBFS at 0 dB, -42 dBFS at -20 dB, back to -23 dBFS at 0 dB; the scene CSV lists the three changes",
+      "result": "OK",
       "decision": "D-069",
       "notes": ""
     }
@@ -1600,7 +1600,7 @@
       "id": "D-069",
       "date": "2026-12-01",
       "category": "Audio design",
-      "decision": "Master volume (s_volume_dB, the menus' volume slider) reaches Wwise as a game sync: a global game parameter RTPC_MasterVolume (dB) bound to the master bus volume by the content tool, set by the provider when the cvar changes. Not implemented yet (queued after the scene capture)",
+      "decision": "Master volume (s_volume_dB, the menus' volume slider) reaches Wwise as a game sync: a global game parameter RTPC_MasterVolume (dB) bound to the master bus volume by the content tool, set by the provider when the cvar changes. Implemented in S-120",
       "reason": "User choice after the parity list (S-119): a game sync students can see",
       "status": "Accepted",
       "revisit": "Capture level follows the slider"

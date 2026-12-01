@@ -73,6 +73,8 @@ public:
 	void					Heard( const heard_t &h );
 	// A global game sync the game set while capturing (sound classes, slowmo, enviro suit).
 	void					GameSync( const char *name, const char *value );
+	// The master volume (s_volume_dB) each frame; logged as RTPC_MasterVolume when it changes (D-069).
+	void					MasterVolume( float dB );
 	// Wwise object path of an event, from the bank metadata (unescaped), or "".
 	void					SetEventPath( const char *eventName, const char *path );
 
@@ -102,6 +104,8 @@ private:
 	int						startMs;
 	idStr					startTime;			// wall clock, for the file header
 	idVec3					startPos;
+	float					masterVolumeLogged;	// dB; logged once at the first frame, then on change
+	bool					masterVolumeSeen;
 	idList<sceneEvent_t>	events;				// in the order first heard
 	idHashTable<int>		eventIndex;			// lower-case event -> index in events
 	idHashTable<int>		countedPosts;		// playing IDs already counted
@@ -409,6 +413,9 @@ private:
 
 	volatile bool			started;			// read by the async sound tick
 	bool					muted;
+	idCVar *				volumeCVar;			// s_volume_dB (snd_system.cpp), found at Start
+	float					masterVolumeSent;	// last RTPC_MasterVolume value sent (D-069)
+	bool					masterVolumeValid;
 	int						worldCount;
 	idSoundWorldWwise *		playingWorld;
 	idStrList				missingShaders;
@@ -425,6 +432,9 @@ public:
 	const char *			CurrentMap( void ) const { return currentMap.c_str(); }
 	// Binds F11 to wwise_scene once, in game, if F11 is unbound (D-070).
 	void					BindSceneKey( void );
+	// s_volume_dB as RTPC_MasterVolume when it changed (D-069); the current value in dB.
+	void					ApplyMasterVolume( void );
+	float					MasterVolume( void ) const;
 private:
 };
 

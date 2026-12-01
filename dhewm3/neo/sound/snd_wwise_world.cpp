@@ -166,6 +166,7 @@ void idSoundWorldWwise::PlaceListener( const idVec3 &origin, const idMat3 &axis,
 		// the game world: bind the scene capture key once, and report what is heard while a capture runs (D-070)
 		soundSystemWwise.BindSceneKey();
 		if ( soundSystemWwise.scene.IsActive() ) {
+			soundSystemWwise.scene.MasterVolume( soundSystemWwise.MasterVolume() );
 			ReportHeard();
 		}
 	}

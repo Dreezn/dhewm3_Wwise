@@ -28,6 +28,8 @@ idWwiseSceneCapture::idWwiseSceneCapture( void ) {
 	active = false;
 	startMs = 0;
 	startPos.Zero();
+	masterVolumeLogged = 0.0f;
+	masterVolumeSeen = false;
 }
 
 void idWwiseSceneCapture::Start( const char *name, const char *mapName, const idVec3 &listenerPos ) {
@@ -39,6 +41,8 @@ void idWwiseSceneCapture::Start( const char *name, const char *mapName, const id
 	this->mapName = mapName;
 	startMs = Sys_Milliseconds();
 	startPos = listenerPos;
+	masterVolumeLogged = 0.0f;
+	masterVolumeSeen = false;
 	char buf[64];
 	time_t now = time( NULL );
 	strftime( buf, sizeof( buf ), "%Y-%m-%d %H:%M:%S", localtime( &now ) );
@@ -154,6 +158,15 @@ void idWwiseSceneCapture::GameSync( const char *syncName, const char *value ) {
 		return;
 	}
 	syncs.Append( va( "%.2f,%s,%s", ( Sys_Milliseconds() - startMs ) / 1000.0f, syncName, value ) );
+}
+
+void idWwiseSceneCapture::MasterVolume( float dB ) {
+	if ( !active || ( masterVolumeSeen && dB == masterVolumeLogged ) ) {
+		return;
+	}
+	masterVolumeLogged = dB;
+	masterVolumeSeen = true;
+	GameSync( "RTPC_MasterVolume", va( "%.1f dB", dB ) );
 }
 
 // CSV field: quoted, with inner quotes doubled.
