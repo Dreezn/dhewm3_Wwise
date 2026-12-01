@@ -184,7 +184,7 @@
     {
       "id": "P-05",
       "name": "Phase 5: route the remaining sounds (distances, loops, random, fades, menu sounds)",
-      "status": "current",
+      "status": "done",
       "steps": [
         {
           "text": "Plan the remaining routes for review",
@@ -213,12 +213,12 @@
         {
           "text": "Restore playing sounds from savegames",
           "state": "done",
-          "files": "Code done (S-084, S-085); waiting for the user's listening test: changed snd_wwise_world.cpp (PlayShaderDirectly)",
+          "files": "Done (S-084, S-085; user's Underground play-through, S-120): changed snd_wwise_world.cpp (PlayShaderDirectly)",
           "architecture": "Menu sounds on the listener object. Test: two maps, then the user's listening test"
         },
         {
           "text": "Menu and GUI sounds, then a full map heard through Wwise",
-          "state": "todo",
+          "state": "done",
           "files": "",
           "architecture": ""
         }
@@ -381,7 +381,7 @@
     },
     {
       "key": "P-05.5",
-      "files": "Code done (S-084, S-085); waiting for the user's listening test: changed snd_wwise_world.cpp (PlayShaderDirectly)",
+      "files": "Done (S-084, S-085; user's Underground play-through, S-120): changed snd_wwise_world.cpp (PlayShaderDirectly)",
       "architecture": "Menu sounds on the listener object. Test: two maps, then the user's listening test"
     },
     {
@@ -1467,6 +1467,15 @@
       "result": "OK",
       "decision": "D-069, D-070",
       "notes": "Master volume game sync (D-069) next"
+    },
+    {
+      "id": "S-120",
+      "date": "2026-12-01",
+      "phase": "Phase 5",
+      "action": "User marked Phase 5 done (its last step, a full map heard through Wwise, is the user's mc_underground play-through; the missing scene sounds it found were fixed in S-117). Started D-069: master volume (s_volume_dB) as the global game parameter RTPC_MasterVolume",
+      "result": "In progress",
+      "decision": "D-069",
+      "notes": ""
     }
   ],
   "decisions": [
