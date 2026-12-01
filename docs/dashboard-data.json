@@ -1499,8 +1499,8 @@
       "id": "S-123",
       "date": "2026-12-01",
       "phase": "Phase 6",
-      "action": "User report: in Underground_AfterCutscene the lift door marked Communications is lit under OpenAL and dark under Wwise. Checked: the light in view (light_4538) and one further on use lights/biground1_snd, whose colour is sound x parm; the Wwise provider returns CurrentAmplitude 0, so these lights are off, not just steady (about 30 such materials in the game). User declined a steady-light stopgap and asked for the full version: a design for sound-reactive lights for review (no code before approval)",
-      "result": "In progress",
+      "action": "User report: in Underground_AfterCutscene the lift door marked Communications is lit under OpenAL and dark under Wwise. Checked: the light in view (light_4538) and one further on use lights/biground1_snd, whose colour is sound x parm; the Wwise provider returns CurrentAmplitude 0, so these lights are off, not just steady (about 30 such materials in the game). User declined a steady-light stopgap and asked for the full version: a design for sound-reactive lights for review (no code before approval). Read OpenAL's CurrentAmplitude and FindAmplitude; surveyed the maps (50 sound-term materials, 1062 entities, 137 sounds; 120 shakes shaders); checked the 2024.1.18 SDK: the Meter plug-in has an RTPC scope Game Object, and GetRTPCValue reads a value per game object. Design written (section 8.12), Q-25 asked",
+      "result": "Waiting for approval",
       "decision": "",
       "notes": ""
     }
@@ -2155,5 +2155,12 @@
       "revisit": "Proceed gate changes"
     }
   ],
-  "questions": []
+  "questions": [
+    {
+      "id": "Q-25",
+      "question": "Sound-reactive lights (section 8.12): A (recommended): a Meter effect on each light sound writes RTPC_Amplitude per game object, the provider reads it (Wwise-native, students see and tune it). B: precomputed envelopes from the original samples (exact OpenAL numbers, Wwise not involved). Also: include the screen shake (120 shakes shaders, same meter) in this step, or later",
+      "status": "Open",
+      "answer": ""
+    }
+  ]
 }
