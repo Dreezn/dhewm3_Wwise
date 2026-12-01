@@ -1485,6 +1485,15 @@
       "result": "OK",
       "decision": "D-071",
       "notes": ""
+    },
+    {
+      "id": "S-122",
+      "date": "2026-12-01",
+      "phase": "Phase 6",
+      "action": "User unparked the engine switch (section 8.9) and answered Q-21 B: the game binds F8 when unbound (D-072). Implementing s_switchBackend in snd_locator.cpp",
+      "result": "In progress",
+      "decision": "D-072",
+      "notes": ""
     }
   ],
   "decisions": [
@@ -1631,6 +1640,15 @@
       "reason": "Seeking past the end stopped the loops and crashed the game on load (S-121)",
       "status": "Accepted",
       "revisit": "Four savegames load, loops play"
+    },
+    {
+      "id": "D-072",
+      "date": "2026-12-01",
+      "category": "Debug tools",
+      "decision": "Engine switch (section 8.9, option A, Q-21 B): console command s_switchBackend saves to the slot BackendSwitch, sets s_backend to the other engine, starts a new dhewm3.exe with the original arguments minus s_backend, map, devmap, loadGame, exec and disconnect, plus +set s_backend <other> +loadGame BackendSwitch, then quits. The game binds F8 to it once, in game, when F8 is unbound",
+      "reason": "User unparked the switch and chose the automatic F8 bind",
+      "status": "Accepted",
+      "revisit": "Switch both ways on a map, refusals, arguments"
     },
     {
       "id": "D-001",
