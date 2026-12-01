@@ -15,6 +15,7 @@ minDistance / maxDistance.
 
 #include "sys/platform.h"
 #include "framework/Common.h"
+#include "renderer/RenderWorld.h"
 #include "framework/File.h"
 #include "framework/Session.h"
 #include "framework/DeclManager.h"
@@ -161,6 +162,34 @@ void idSoundWorldWwise::PlaceListener( const idVec3 &origin, const idMat3 &axis,
 		ApplyListener();
 	}
 	DrawEmitters();
+	if ( renderWorld != NULL && soundSystemWwise.GetPlayingSoundWorld() == this ) {
+		// the game world: bind the scene capture key once, and report what is heard while a capture runs (D-070)
+		soundSystemWwise.BindSceneKey();
+		if ( soundSystemWwise.scene.IsActive() ) {
+			ReportHeard();
+		}
+	}
+}
+
+/*
+================
+idSoundWorldWwise::ReportHeard
+
+Scene capture (section 8.11): every playing sound that plays at the listener or within its
+max distance, once per frame, and a 'SCENE CAPTURE' label in front of the camera.
+================
+*/
+void idSoundWorldWwise::ReportHeard( void ) const {
+	for ( int i = 1; i < emitters.Num(); i++ ) {
+		if ( emitters[i] != NULL && emitters[i]->IsAlive() ) {
+			emitters[i]->ReportHeard( listenerOrigin );
+		}
+	}
+	if ( localSound != NULL ) {
+		localSound->ReportHeard( listenerOrigin );
+	}
+	const idVec3 labelPos = listenerOrigin + listenerAxis[0] * 40.0f + listenerAxis[1] * 18.0f + listenerAxis[2] * 13.0f;
+	renderWorld->DrawText( "SCENE CAPTURE (F11 to stop)", labelPos, 0.08f, idVec4( 1, 0.2f, 0.2f, 1 ), listenerAxis, 0 );
 }
 
 /*
@@ -209,6 +238,7 @@ void idSoundWorldWwise::FadeSoundClasses( const int soundClass, const float to, 
 	const float value = idMath::ClampFloat( -96.0f, 0.0f, to );
 	const int ms = over > 0.0f ? (int)( over * 1000.0f ) : 0;
 	WwiseSDK::SetGlobalRTPC( va( "%s%d", RTPC_SOUNDCLASS_PREFIX, soundClass ), value, ms );
+	soundSystemWwise.scene.GameSync( va( "%s%d", RTPC_SOUNDCLASS_PREFIX, soundClass ), va( "%.1f dB over %d ms", value, ms ) );
 }
 
 /*
@@ -723,6 +753,7 @@ playing ID. The enviro suit is the state EnviroSuit (On / Off), for the designer
 void idSoundWorldWwise::ApplySlowmo( void ) const {
 	const float value = slowmoActive ? idMath::ClampFloat( 0.1f, 1.0f, slowmoSpeed ) : 1.0f;
 	WwiseSDK::SetGlobalRTPC( RTPC_SLOWMO, value, 0 );
+	soundSystemWwise.scene.GameSync( RTPC_SLOWMO, va( "%.2f", value ) );
 }
 
 void idSoundWorldWwise::SetSlowmo( bool active ) {
@@ -738,4 +769,5 @@ void idSoundWorldWwise::SetSlowmoSpeed( float speed ) {
 void idSoundWorldWwise::SetEnviroSuit( bool active ) {
 	enviroSuitActive = active;
 	WwiseSDK::SetState( STATE_ENVIROSUIT, active ? "On" : "Off" );
+	soundSystemWwise.scene.GameSync( STATE_ENVIROSUIT, active ? "On" : "Off" );
 }

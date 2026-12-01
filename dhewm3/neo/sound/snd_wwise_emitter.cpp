@@ -229,6 +229,7 @@ int idSoundEmitterWwise::PostShader( const idSoundShader *shader, const s_channe
 	playingSound_t sound;
 	sound.channel = channel;
 	sound.playingID = playingID;
+	sound.event = eventName;
 	sound.postTime = Sys_Milliseconds();
 	sound.objectID = objectID;
 	sound.shaderVolume = shaderParms.volume;
@@ -551,10 +552,47 @@ void idSoundEmitterWwise::DrawDebug( idRenderWorld *rw, const idVec3 &listenerPo
 	idStr eventName;
 	for ( int i = 0; i < playing.Num(); i++ ) {
 		const playingSound_t &sound = playing[i];
-		EventNameForShader( sound.shader != NULL ? sound.shader->GetName() : "?", eventName );
+		if ( sound.event.Length() ) {
+			eventName = sound.event;
+		} else {
+			EventNameForShader( sound.shader != NULL ? sound.shader->GetName() : "?", eventName );
+		}
 		rw->DrawText( va( "ch %i %s (%.1f m, %.1f/%.1f)%s", sound.channel, eventName.c_str(), distance,
 			sound.parms.minDistance, sound.parms.maxDistance, sound.objectID != gameObjectID ? " at listener" : "" ),
 			textPos, 0.1f, red, viewAxis );
 		textPos[2] += 8;
+	}
+}
+
+void idSoundEmitterWwise::ReportHeard( const idVec3 &listenerPos ) const {
+	PrunePlaying();
+	if ( playing.Num() == 0 ) {
+		return;
+	}
+	const float distance = ( origin - listenerPos ).Length() * DOOM_TO_METERS;
+	for ( int i = 0; i < playing.Num(); i++ ) {
+		const playingSound_t &sound = playing[i];
+		const bool atListener = sound.objectID != gameObjectID;
+		if ( !atListener && distance >= sound.parms.maxDistance ) {
+			continue;
+		}
+		const soundShaderParms_t *shaderParms = sound.shader != NULL ? sound.shader->GetParms() : NULL;
+		idWwiseSceneCapture::heard_t h;
+		h.event = sound.event.c_str();
+		h.shader = sound.shader;
+		h.playingID = sound.playingID;
+		h.emitterIndex = index;
+		h.distance = atListener ? 0.0f : distance;
+		h.minDistance = sound.parms.minDistance;
+		h.maxDistance = sound.parms.maxDistance;
+		h.atListener = atListener;
+		h.shaderLoops = shaderParms != NULL && ( shaderParms->soundShaderFlags & SSF_LOOPING ) != 0;
+		h.gameLoops = !h.shaderLoops && ( sound.parms.soundShaderFlags & SSF_LOOPING ) != 0;
+		h.eventLoops = soundSystemWwise.EventLoops( sound.event.c_str() );
+		h.rtpcVolume = idMath::Fabs( sound.parms.volume - sound.shaderVolume ) > 0.01f;
+		h.rtpcFade = sound.hasFade;
+		h.rtpcSpatialization = !atListener && shaderParms != NULL && ( sound.parms.soundShaderFlags & SSF_OMNIDIRECTIONAL )
+			&& !( shaderParms->soundShaderFlags & SSF_OMNIDIRECTIONAL );
+		soundSystemWwise.scene.Heard( h );
 	}
 }

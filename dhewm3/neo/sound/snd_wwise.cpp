@@ -15,6 +15,8 @@ and registers the Wwise debug console commands. See snd_wwise.h.
 #include "framework/CmdSystem.h"
 #include "framework/DeclManager.h"
 #include "framework/FileSystem.h"
+#include "framework/KeyInput.h"
+#include <time.h>
 #include <SDL.h>
 
 #include "sound/snd_wwise.h"
@@ -112,6 +114,58 @@ static void Wwise_Devices_f( const idCmdArgs &args ) {
 Lists the event banks by level (section 8.8): wwise_banks [list]
 ================
 */
+/*
+================
+Wwise_Scene_f
+
+Scene event capture (section 8.11, D-070): wwise_scene [name] starts it; wwise_scene again
+stops it and writes <savepath>/base/scenes/<name>.csv. Bound to F11 when F11 is unbound.
+================
+*/
+static void Wwise_Scene_f( const idCmdArgs &args ) {
+	idSoundWorldWwise *world = static_cast<idSoundWorldWwise *>( soundSystemWwise.GetPlayingSoundWorld() );
+	if ( !soundSystemWwise.IsStarted() || world == NULL ) {
+		common->Printf( "wwise_scene: Wwise must be running, in a game\n" );
+		return;
+	}
+	if ( soundSystemWwise.scene.IsActive() ) {
+		soundSystemWwise.scene.Stop( world->ListenerOrigin() );
+		return;
+	}
+	idStr map = soundSystemWwise.CurrentMap();
+	map.StripPath();
+	map.StripFileExtension();
+	idStr name;
+	if ( args.Argc() > 1 ) {
+		name = args.Argv( 1 );
+	} else {
+		char stamp[32];
+		time_t now = time( NULL );
+		strftime( stamp, sizeof( stamp ), "%Y%m%d_%H%M%S", localtime( &now ) );
+		name = va( "%s_%s", map.Length() ? map.c_str() : "scene", stamp );
+	}
+	for ( int i = 0; i < name.Length(); i++ ) {
+		const char ch = name[i];
+		if ( !( ( ch >= 'a' && ch <= 'z' ) || ( ch >= 'A' && ch <= 'Z' ) || ( ch >= '0' && ch <= '9' ) || ch == '_' || ch == '-' ) ) {
+			name[i] = '_';
+		}
+	}
+	soundSystemWwise.scene.Start( name.c_str(), soundSystemWwise.CurrentMap(), world->ListenerOrigin() );
+	common->Printf( "wwise_scene: capturing '%s' (wwise_scene again to stop)\n", name.c_str() );
+}
+
+void idSoundSystemWwise::BindSceneKey( void ) {
+	if ( sceneKeyChecked ) {
+		return;
+	}
+	sceneKeyChecked = true;
+	const char *binding = idKeyInput::GetBinding( K_F11 );
+	if ( binding == NULL || binding[0] == '\0' ) {
+		idKeyInput::SetBinding( K_F11, "wwise_scene" );
+		common->Printf( "Wwise: F11 bound to wwise_scene (scene event capture)\n" );
+	}
+}
+
 static void Wwise_Banks_f( const idCmdArgs &args ) {
 	soundSystemWwise.PrintBanks( args.Argc() > 1 && !idStr::Icmp( args.Argv( 1 ), "list" ) );
 }
@@ -413,6 +467,7 @@ static void WwiseLog( const char * text, bool isError ) {
 
 idSoundSystemWwise::idSoundSystemWwise( void ) {
 	started = false;
+	sceneKeyChecked = false;
 	muted = false;
 	worldCount = 0;
 	playingWorld = NULL;
@@ -485,6 +540,7 @@ bool idSoundSystemWwise::Start( void ) {
 	cmdSystem->AddCommand( "wwise_devices", Wwise_Devices_f, CMD_FL_SOUND, "lists the Wwise audio output devices" );
 	cmdSystem->AddCommand( "wwise_status", Wwise_Status_f, CMD_FL_SOUND, "prints the play position of a Wwise playing ID" );
 	cmdSystem->AddCommand( "wwise_play", Wwise_Play_f, CMD_FL_SOUND, "posts a Wwise event for testing (wwise_play Play_TestTone)" );
+	cmdSystem->AddCommand( "wwise_scene", Wwise_Scene_f, CMD_FL_SOUND, "starts or stops the scene event capture: the events heard, written to scenes/<name>.csv (section 8.11)" );
 	cmdSystem->AddCommand( "wwise_banks", Wwise_Banks_f, CMD_FL_SOUND, "lists the Wwise event banks by level: loaded, resident, missing, first-use loads, memory (wwise_banks list: names)" );
 	cmdSystem->AddCommand( "wwise_missing", Wwise_Missing_f, CMD_FL_SOUND, "lists the sound shaders that had no Wwise event" );
 	cmdSystem->AddCommand( "wwise_startsound", Wwise_StartSound_f, CMD_FL_SOUND, "plays a sound shader through a Wwise emitter at the listener (test)" );
@@ -514,6 +570,7 @@ void idSoundSystemWwise::Shutdown( void ) {
 	cmdSystem->RemoveCommand( "wwise_play" );
 	cmdSystem->RemoveCommand( "wwise_missing" );
 	cmdSystem->RemoveCommand( "wwise_banks" );
+	cmdSystem->RemoveCommand( "wwise_scene" );
 	cmdSystem->RemoveCommand( "wwise_startsound" );
 	loadedBanks.Clear();
 	eventLengths.Clear();
@@ -639,6 +696,12 @@ void idSoundSystemWwise::ReadEventLengths( const char *bankName, bool userBank )
 			name.ToLower();
 			int one = 1;
 			userBankEvents.Set( name.c_str(), one );
+		}
+		idStr objectPath;
+		if ( JsonStringAfter( text, NAME_KEY, pos, limit, name ) && JsonStringAfter( text, "\"ObjectPath\":", pos, limit, objectPath ) ) {
+			// the Wwise path of the event (scene capture, D-070); JSON escapes the backslashes
+			objectPath.Replace( "\\\\", "\\" );
+			scene.SetEventPath( name.c_str(), objectPath.c_str() );
 		}
 		if ( JsonStringAfter( text, NAME_KEY, pos, limit, name )
 			&& JsonStringAfter( text, "\"DurationType\":", pos, limit, type ) ) {
@@ -921,6 +984,7 @@ void idSoundSystemWwise::EndLevelLoad( const char *mapString ) {
 	if ( !started ) {
 		return;
 	}
+	currentMap = mapString != NULL ? mapString : "";
 	const double t0 = Sys_MillisecondsPrecise();
 	int kept = 0, resident = 0, missing = 0;
 	idList<int> toLoad, toUnload;

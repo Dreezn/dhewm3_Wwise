@@ -14,6 +14,7 @@ Files:
 	snd_wwise.cpp			idSoundSystemWwise (engine life cycle, sound tick, debug commands)
 	snd_wwise_world.cpp		idSoundWorldWwise (listener, emitter list, savegames)
 	snd_wwise_emitter.cpp	idSoundEmitterWwise (one Wwise game object per emitter)
+	snd_wwise_scene.cpp		idWwiseSceneCapture (wwise_scene: the events heard in a scene, D-070)
 
 ===========================================================================
 */
@@ -29,6 +30,84 @@ Files:
 #include "sound/sound.h"
 
 class idSoundWorldWwise;
+
+/*
+===================================================================================
+
+idWwiseSceneCapture
+
+Scene event capture for student exercises (section 8.11, D-070). While it runs, the game
+world reports every playing sound that is heard once per frame: it plays at the listener,
+or its emitter is within the sound's max distance (where the attenuation curves reach
+silence). Stop writes <savepath>/base/scenes/<name>.csv, one row per event.
+
+===================================================================================
+*/
+
+class idWwiseSceneCapture {
+public:
+							idWwiseSceneCapture( void );
+
+	bool					IsActive( void ) const { return active; }
+	void					Start( const char *name, const char *mapName, const idVec3 &listenerPos );
+	// Writes the file and ends the capture. Returns false if the file could not be written.
+	bool					Stop( const idVec3 &listenerPos );
+
+	// One heard playing sound (called every frame while it is heard; a post counts once).
+	struct heard_t {
+		const char *		event;
+		const idSoundShader *shader;
+		unsigned int		playingID;
+		int					emitterIndex;
+		float				distance;			// meters, 0 at the listener
+		float				minDistance;
+		float				maxDistance;
+		bool				atListener;
+		bool				shaderLoops;
+		bool				gameLoops;			// s_looping on a shader that does not loop (D-068)
+		bool				eventLoops;			// the posted event loops (bank metadata)
+		bool				rtpcVolume;
+		bool				rtpcFade;
+		bool				rtpcSpatialization;
+	};
+	void					Heard( const heard_t &h );
+	// A global game sync the game set while capturing (sound classes, slowmo, enviro suit).
+	void					GameSync( const char *name, const char *value );
+	// Wwise object path of an event, from the bank metadata (unescaped), or "".
+	void					SetEventPath( const char *eventName, const char *path );
+
+private:
+	struct sceneEvent_t {
+		idStr				event;
+		idStr				path;
+		idStr				shader;
+		idStr				samples;
+		int					posts;
+		int					firstMs;
+		int					lastMs;
+		float				closest;
+		float				minDistance;
+		float				maxDistance;
+		idList<int>			emitters;
+		bool				atListener;
+		idStr				looping;
+		bool				rtpcVolume;
+		bool				rtpcFade;
+		bool				rtpcSpatialization;
+	};
+
+	bool					active;
+	idStr					name;
+	idStr					mapName;
+	int						startMs;
+	idStr					startTime;			// wall clock, for the file header
+	idVec3					startPos;
+	idList<sceneEvent_t>	events;				// in the order first heard
+	idHashTable<int>		eventIndex;			// lower-case event -> index in events
+	idHashTable<int>		countedPosts;		// playing IDs already counted
+	idStrList				syncs;				// "time,name,value" lines
+	idHashTable<idStr>		eventPaths;			// lower-case event -> Wwise object path
+};
 
 /*
 ===================================================================================
@@ -70,6 +149,8 @@ public:
 	// s_drawSounds overlay (D-067): a box, the index and a line per playing sound, if anything plays
 	// and it is within its max distance (or all is set).
 	void					DrawDebug( idRenderWorld *rw, const idVec3 &listenerPos, const idMat3 &viewAxis, bool all ) const;
+	// Scene capture (D-070): reports each playing sound that plays at the listener or within its max distance.
+	void					ReportHeard( const idVec3 &listenerPos ) const;
 
 	// One playing sound as a savegame channel record (the OpenAL layout, D-057).
 	static const int		MAX_SAVED_SOUNDS = 8;	// SOUND_MAX_CHANNELS of the OpenAL layout
@@ -100,6 +181,7 @@ private:
 	struct playingSound_t {
 		int					channel;
 		unsigned int		playingID;
+		idStr				event;				// the event posted (Play_<shader> or its _Loop variant)
 		int					postTime;			// Sys_Milliseconds()
 		unsigned long long	objectID;			// this emitter, or the at-listener object (global sounds)
 		float				shaderVolume;		// dB
@@ -202,6 +284,8 @@ private:
 	void					UpdateSilence( void );
 	// s_drawSounds overlay (D-067), once per PlaceListener.
 	void					DrawEmitters( void ) const;
+	// Scene capture (D-070): reports the heard sounds, once per PlaceListener of the game world.
+	void					ReportHeard( void ) const;
 
 	int						worldNumber;		// makes game object IDs unique across worlds
 	idRenderWorld *			renderWorld;		// the world it was made with (debug drawing only); NULL for the menu
@@ -334,6 +418,14 @@ private:
 	idStrList				loadedBanks;
 	idHashTable<int>		eventLengths;		// lower-case event name -> ms; -1: plays forever (looping)
 	idHashTable<int>		loopVariants;		// lower-case <event>_loop names that have an Event/ bank (D-068)
+	idStr					currentMap;			// EndLevelLoad's map name (scene capture file names)
+	bool					sceneKeyChecked;
+public:
+	idWwiseSceneCapture		scene;				// wwise_scene (D-070)
+	const char *			CurrentMap( void ) const { return currentMap.c_str(); }
+	// Binds F11 to wwise_scene once, in game, if F11 is unbound (D-070).
+	void					BindSceneKey( void );
+private:
 };
 
 extern idSoundSystemWwise	soundSystemWwise;

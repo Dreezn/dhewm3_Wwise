@@ -1389,7 +1389,7 @@ endif()
 		target_link_libraries(${DHEWM3BINARY} ${WWISE_LIBS})
 		# Wwise provider of the sound system service (D-049), and the SDK wrapper it uses
 		target_sources(${DHEWM3BINARY} PRIVATE ${WWISE_IO_SRC} sound/snd_wwise_sdk.cpp
-			sound/snd_wwise.cpp sound/snd_wwise_world.cpp sound/snd_wwise_emitter.cpp)
+			sound/snd_wwise.cpp sound/snd_wwise_world.cpp sound/snd_wwise_emitter.cpp sound/snd_wwise_scene.cpp)
 		# The SDK sample I/O and snd_wwise_sdk.cpp need the sample headers and Unicode
 		# Windows API names. Scoped to these files only.
 		set_source_files_properties(${WWISE_IO_SRC} sound/snd_wwise_sdk.cpp PROPERTIES
