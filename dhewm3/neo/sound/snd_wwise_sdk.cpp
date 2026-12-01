@@ -480,6 +480,13 @@ int SeekPlayingID( const char * eventName, unsigned long long objectID, int posi
 	return (int)AK::SoundEngine::SeekOnEvent( eventName, (AkGameObjectID)objectID, (AkTimeMs)positionMs, false, (AkPlayingID)playingID );
 }
 
+int SeekPlayingIDPercent( const char * eventName, unsigned long long objectID, float fraction, unsigned int playingID ) {
+	if ( !wwiseStarted ) {
+		return (int)AK_Fail;
+	}
+	return (int)AK::SoundEngine::SeekOnEvent( eventName, (AkGameObjectID)objectID, (AkReal32)fraction, false, (AkPlayingID)playingID );
+}
+
 int PlayingIDsOnObject( unsigned long long objectID, unsigned int * ids, int maxIDs ) {
 	if ( !wwiseStarted || maxIDs <= 0 ) {
 		return 0;

@@ -357,6 +357,8 @@ public:
 	void					WarnOnce( const char *key, const char *fmt, const char *arg );
 	// Estimated length of an event in ms, from the bank metadata (D-053). 0: looping, unknown or not loaded.
 	int						EventLengthMs( const char *eventName ) const;
+	// Shortest source of the event in ms (DurationMin), 0 if unknown or looping.
+	int						EventMinLengthMs( const char *eventName ) const;
 	int						NumBanks( void ) const { return loadedBanks.Num(); }
 
 	// Banks by level (section 8.8, D-064). Each event has its own auto-defined bank, Event/<event>.bnk.
@@ -424,6 +426,7 @@ private:
 	idStrList				warned;
 	idStrList				loadedBanks;
 	idHashTable<int>		eventLengths;		// lower-case event name -> ms; -1: plays forever (looping)
+	idHashTable<int>		eventMinLengths;	// lower-case event name -> DurationMin in ms (one-shots)
 	idHashTable<int>		loopVariants;		// lower-case <event>_loop names that have an Event/ bank (D-068)
 	idStr					currentMap;			// EndLevelLoad's map name (scene capture file names)
 	bool					sceneKeyChecked;

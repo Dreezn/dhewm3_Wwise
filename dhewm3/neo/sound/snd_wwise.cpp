@@ -723,7 +723,7 @@ void idSoundSystemWwise::ReadEventLengths( const char *bankName, bool userBank )
 	while ( pos >= 0 ) {
 		int next = text.Find( NAME_KEY, true, pos + 1 );
 		int limit = next >= 0 ? next : text.Length();
-		idStr name, type, maxSeconds;
+		idStr name, type, maxSeconds, minSeconds;
 		if ( userBank && JsonStringAfter( text, NAME_KEY, pos, limit, name ) ) {
 			name.ToLower();
 			int one = 1;
@@ -746,6 +746,11 @@ void idSoundSystemWwise::ReadEventLengths( const char *bankName, bool userBank )
 				int ms = (int)( atof( maxSeconds.c_str() ) * 1000.0f + 0.5f );
 				name.ToLower();
 				eventLengths.Set( name.c_str(), ms );
+				// shortest source of a random container: a savegame restore seeks in ms only below it
+				if ( JsonStringAfter( text, "\"DurationMin\":", pos, limit, minSeconds ) ) {
+					int minMs = (int)( atof( minSeconds.c_str() ) * 1000.0f );
+					eventMinLengths.Set( name.c_str(), minMs );
+				}
 			}
 		}
 		pos = next;
@@ -757,6 +762,16 @@ int idSoundSystemWwise::EventLengthMs( const char *eventName ) const {
 	key.ToLower();
 	int *ms = NULL;
 	if ( eventLengths.Get( key.c_str(), &ms ) && ms != NULL && *ms > 0 ) {
+		return *ms;
+	}
+	return 0;
+}
+
+int idSoundSystemWwise::EventMinLengthMs( const char *eventName ) const {
+	idStr key = eventName;
+	key.ToLower();
+	int *ms = NULL;
+	if ( eventMinLengths.Get( key.c_str(), &ms ) && ms != NULL && *ms > 0 ) {
 		return *ms;
 	}
 	return 0;

@@ -44,6 +44,8 @@ static const char *RTPC_VOLUME = "RTPC_Volume";
 static const char *RTPC_FADE = "RTPC_Fade";
 static const char *RTPC_SPATIALIZATION = "RTPC_Spatialization";
 static const char *RTPC_SLOWMO = "RTPC_Slowmo";
+// Restored loops seek to ( elapsed ms mod LOOP_PHASE_MS ) / LOOP_PHASE_MS of their source (S-121).
+static const int LOOP_PHASE_MS = 1000;
 
 // Marks the emitter as in use again (by AllocSoundEmitter or a savegame).
 void idSoundEmitterWwise::Revive( void ) {
@@ -460,8 +462,23 @@ bool idSoundEmitterWwise::RestartSound( const savedSound_t &saved ) {
 	}
 	playingSound_t &sound = playing[playingIndex];
 	if ( saved.elapsedMs > 0 ) {
-		// loops too, so copies of one loop do not restart in phase (S-100)
-		WwiseSDK::SeekPlayingID( eventName.c_str(), sound.objectID, saved.elapsedMs, sound.playingID );
+		// Never seek past the end of the source (S-121): Wwise then stops the sound ("Seeking after end
+		// of file"), and such seeks on loops crashed the game later in the frame.
+		// - loops: the event has no length, and the time since the start is usually longer than the loop;
+		//   seek to a fraction of the source from that time, so copies of one loop still start out of
+		//   phase (S-100) and two sounds started together stay together
+		// - one-shots: in ms while inside the shortest source of the container (DurationMin), else
+		//   the same fraction of the longest (DurationMax) as the time played; unknown length: no seek
+		const int minLength = soundSystemWwise.EventMinLengthMs( eventName.c_str() );
+		if ( loops ) {
+			const float fraction = (float)( saved.elapsedMs % LOOP_PHASE_MS ) / (float)LOOP_PHASE_MS;
+			WwiseSDK::SeekPlayingIDPercent( eventName.c_str(), sound.objectID, fraction, sound.playingID );
+		} else if ( minLength > 0 && saved.elapsedMs < minLength ) {
+			WwiseSDK::SeekPlayingID( eventName.c_str(), sound.objectID, saved.elapsedMs, sound.playingID );
+		} else if ( length > 0 ) {
+			const float fraction = Min( (float)saved.elapsedMs / (float)length, 0.99f );
+			WwiseSDK::SeekPlayingIDPercent( eventName.c_str(), sound.objectID, fraction, sound.playingID );
+		}
 	}
 	if ( idSoundSystemWwise::s_wwiseShowStartSound.GetBool() ) {
 		common->Printf( "Wwise restore: emitter %d channel %d %s at %d ms%s\n", index, saved.channel, eventName.c_str(),

@@ -58,6 +58,8 @@ namespace WwiseSDK {
 	unsigned int PostEventOnObject( const char * eventName, unsigned long long objectID );
 	// Moves one playing ID of an event to positionMs (savegames, D-057). Returns the SDK result code.
 	int		SeekPlayingID( const char * eventName, unsigned long long objectID, int positionMs, unsigned int playingID );
+	// Seek to a fraction (0..1) of the playing source's length: never past its end.
+	int		SeekPlayingIDPercent( const char * eventName, unsigned long long objectID, float fraction, unsigned int playingID );
 	// Playing IDs still active on a game object (no audio lock). Returns how many were written to ids.
 	int		PlayingIDsOnObject( unsigned long long objectID, unsigned int * ids, int maxIDs );
 	// Stops every sound on one game object, or one playing ID, or everything.

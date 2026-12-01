@@ -1476,6 +1476,15 @@
       "result": "OK",
       "decision": "D-069",
       "notes": ""
+    },
+    {
+      "id": "S-121",
+      "date": "2026-12-01",
+      "phase": "Phase 5",
+      "action": "User report: loading the save Underground_AfterCutscene crashes the game. Reproduced: crash with s_backend wwise only (OpenAL loads it). Windows event log and crash dump (read with a dbghelp script, no debugger installed): access violation in the NVIDIA OpenGL driver while drawing a frame, so memory damaged earlier. Bisect with temporary switches (removed): not the HUD waveform (ImageForTime); no crash without restarting the saved sounds; no crash with the restart but without the seek. Cause: the restore (D-057) seeks every sound to its time since the start; for loops that time is longer than the source (light_broken_* loops, 2 to 9 s into a loop of a few seconds), Wwise reports 'Seeking after end of file' and stops them (those lights were silent after every load), and the game crashed later. Fix (D-071): loops seek to a fraction of the source, (elapsed ms mod 1000) / 1000; one-shots seek in ms only below the shortest source (DurationMin, now read from the bank json), else to elapsed / DurationMax of it, and not at all with an unknown length. Test (build p64): Underground_AfterCutscene, Underground_BeforeCutscene, Underground and rs1 load, 208/187/191/2 sounds restored, no Wwise errors; the broken-light emitters play after the load",
+      "result": "OK",
+      "decision": "D-071",
+      "notes": ""
     }
   ],
   "decisions": [
@@ -1613,6 +1622,15 @@
       "reason": "User answer to Q-24 and request for a single toggle on a free key",
       "status": "Accepted",
       "revisit": "mc_underground capture test, then the user's recording"
+    },
+    {
+      "id": "D-071",
+      "date": "2026-12-01",
+      "category": "Savegames",
+      "decision": "Restored sounds never seek past the end of their source: loops seek to a fraction of the source ((elapsed ms mod 1000) / 1000, so copies of one loop stay out of phase, S-100), one-shots in ms below DurationMin, else as a fraction of DurationMax, no seek with an unknown length. Replaces the seek in ms of D-057",
+      "reason": "Seeking past the end stopped the loops and crashed the game on load (S-121)",
+      "status": "Accepted",
+      "revisit": "Four savegames load, loops play"
     },
     {
       "id": "D-001",
