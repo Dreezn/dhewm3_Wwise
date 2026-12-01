@@ -1509,8 +1509,17 @@
       "date": "2026-12-01",
       "phase": "Phase 6",
       "action": "User asked whether students must add meters themselves and whether the game can measure the level. Answer: the tool would add them, but the game cannot hear a single emitter (Wwise mixes internally; only effects inside the project publish levels). User: the ideal assignment is a new Wwise project from scratch, so metering or routing is not useful; chose B, lights baked from the original content (D-074). Read how OpenAL picks the sample (diversity), shifts loops and walks lead-ins; idWaveFile reads .wav and .ogg without OpenAL. Detailed design written (section 8.12: the game computes a level curve per sample on first use, no tool step, nothing in Wwise), Q-26 asked",
-      "result": "Waiting for approval",
-      "decision": "D-074",
+      "result": "OK (approved)",
+      "decision": "D-074, D-075",
+      "notes": ""
+    },
+    {
+      "id": "S-125",
+      "date": "2026-12-01",
+      "phase": "Phase 6",
+      "action": "User approved section 8.12 with the screen shake (D-075). Implementing: level curves, sample choice and play time per sound, CurrentAmplitude, CurrentShakeAmplitudeForPosition, wwise_test amplitude",
+      "result": "In progress",
+      "decision": "D-075",
       "notes": ""
     }
   ],
@@ -1685,6 +1694,15 @@
       "reason": "The ideal assignment is a new Wwise project made from scratch, so metering or routing inside the Wwise project is not useful",
       "status": "Accepted",
       "revisit": "Underground lift door light lit and flickering under Wwise"
+    },
+    {
+      "id": "D-075",
+      "date": "2026-12-01",
+      "category": "Audio design",
+      "decision": "Section 8.12 approved as written, with the screen shake (Q-26): the game computes OpenAL's level curve per original sample on first use (idWaveFile), follows OpenAL's sample choice and loop shift, and drives CurrentAmplitude and CurrentShakeAmplitudeForPosition from it",
+      "reason": "User: 'Approved, with shake'",
+      "status": "Accepted",
+      "revisit": "Lift door light flickers under Wwise; a rocket shakes the view"
     },
     {
       "id": "D-001",
@@ -2173,12 +2191,5 @@
       "revisit": "Proceed gate changes"
     }
   ],
-  "questions": [
-    {
-      "id": "Q-26",
-      "question": "Screen shake (section 8.12 point 4): include it in the sound-reactive lights step, from the same level curves (recommended), or later. Also: approve the detailed option B design of section 8.12",
-      "status": "Open",
-      "answer": ""
-    }
-  ]
+  "questions": []
 }
