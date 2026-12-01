@@ -1454,9 +1454,18 @@
       "id": "S-118",
       "date": "2026-11-28",
       "phase": "Phase 6",
-      "action": "User request (student exercises): a console command to start a scene capture and one to end it, writing every event that was audible to a file (emitters too far from the listener left out), to scope what an exercise covers. User question: which game syncs exist? Survey: PostShader knows everything per sound; Wwise has no voice level query; the attenuation curves reach silence at max distance. Design written (section 8.11), Q-24 asked. Game syncs listed in section 8.11: game parameters RTPC_Volume, RTPC_Fade, RTPC_Spatialization (per sound), RTPC_SoundClass0..3, RTPC_Slowmo (global), state group EnviroSuit; no switches or triggers",
-      "result": "Waiting for approval",
-      "decision": "",
+      "action": "User request (student exercises): a console command to start a scene capture and one to end it, writing every event that was audible to a file (emitters too far from the listener left out), to scope what an exercise covers. User question: which game syncs exist? Survey: PostShader knows everything per sound; Wwise has no voice level query; the attenuation curves reach silence at max distance. Design written (section 8.11), Q-24 asked (answered A, D-070). Game syncs listed in section 8.11: game parameters RTPC_Volume, RTPC_Fade, RTPC_Spatialization (per sound), RTPC_SoundClass0..3, RTPC_Slowmo (global), state group EnviroSuit; no switches or triggers",
+      "result": "OK (design approved)",
+      "decision": "D-070",
+      "notes": ""
+    },
+    {
+      "id": "S-119",
+      "date": "2026-12-01",
+      "phase": "Phase 6",
+      "action": "User asked for a parity list (S-118 follow-up): missing are master volume (s_volume_dB ignored), occlusion through portals and doors, area reverb (EFX), screen shake from sound (CurrentShakeAmplitudeForPosition 0), sound-reactive lights (CurrentAmplitude 0; 30 light materials use a sound term), enviro suit filter (RoE only); accepted differences Q-14 and D-066; dropped tools D-059 and OpenAL tuning cvars. Assessed: master volume small (game sync chosen, D-069); light flicker medium (Meter effect per game object, or precomputed envelopes); reverb: Doom picks one EFX preset by the listener's portal area number (dmap numbers the areas from visportals), then the HUD location name, then 'default', from efxs/<map>.efx (31 files, pak007.pk4); level editing with dmap in the engine, DOOMEdit (TOOLS=OFF in our build, needs MFC) or DarkRadiant. User: Q-24 A with one toggle command on a free key (D-070); implementing",
+      "result": "In progress",
+      "decision": "D-069, D-070",
       "notes": ""
     }
   ],
@@ -1577,6 +1586,24 @@
       "reason": "User answer to Q-23",
       "status": "Accepted (Q-23)",
       "revisit": "mc_underground: fly-around drone heard in the capture, no loop warnings"
+    },
+    {
+      "id": "D-069",
+      "date": "2026-12-01",
+      "category": "Audio design",
+      "decision": "Master volume (s_volume_dB, the menus' volume slider) reaches Wwise as a game sync: a global game parameter RTPC_MasterVolume (dB) bound to the master bus volume by the content tool, set by the provider when the cvar changes. Not implemented yet (queued after the scene capture)",
+      "reason": "User choice after the parity list (S-119): a game sync students can see",
+      "status": "Accepted",
+      "revisit": "Capture level follows the slider"
+    },
+    {
+      "id": "D-070",
+      "date": "2026-12-01",
+      "category": "Debug tools",
+      "decision": "Scene event capture (section 8.11, Q-24 A): one console command wwise_scene [name] toggles the capture (start, or stop and write <savepath>/base/scenes/<name>.csv); heard = at the listener or within the sound's max distance at any frame. The provider binds F11 to it once, in game, when F11 is unbound (F4, F8, F11 are free in the shipped bindings; F8 is kept for the parked engine switch, section 8.9)",
+      "reason": "User answer to Q-24 and request for a single toggle on a free key",
+      "status": "Accepted",
+      "revisit": "mc_underground capture test, then the user's recording"
     },
     {
       "id": "D-001",
@@ -2065,12 +2092,5 @@
       "revisit": "Proceed gate changes"
     }
   ],
-  "questions": [
-    {
-      "id": "Q-24",
-      "question": "Scene event capture (section 8.11): A (recommended): an event counts as heard when its sound plays at the listener or its emitter is within the sound's max distance at any frame of the capture. B: also an estimated level above a threshold (for example -40 dB). Also: approve the section 8.11 design",
-      "status": "Open",
-      "answer": ""
-    }
-  ]
+  "questions": []
 }
