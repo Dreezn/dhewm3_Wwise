@@ -23,6 +23,11 @@ public:
 	static void			Init( void );
 	// "openal" or "wwise": the provider chosen by Init().
 	static const char *	ProviderName( void );
+	// Binds F8 to s_switchBackend once, in game, if F8 is unbound (D-072). Called by both
+	// providers from PlaceListener, so after the config's bindings are loaded.
+	static void			BindSwitchKey( void );
+	// "Sound engine: Wwise" / "Sound engine: OpenAL", for the s_drawSounds views.
+	static const char *	EngineLabel( void );
 };
 
 #endif /* !__SND_LOCATOR_H__ */

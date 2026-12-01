@@ -24,6 +24,7 @@ minDistance / maxDistance.
 
 #include "sound/snd_wwise.h"
 #include "sound/snd_wwise_sdk.h"
+#include "sound/snd_locator.h"
 
 // Savegame layout constants of the OpenAL provider (idSoundWorldLocal::WriteToSaveGame).
 // The Wwise provider writes and reads the same layout, so a savegame can be loaded with either backend.
@@ -165,6 +166,7 @@ void idSoundWorldWwise::PlaceListener( const idVec3 &origin, const idMat3 &axis,
 	if ( renderWorld != NULL && soundSystemWwise.GetPlayingSoundWorld() == this ) {
 		// the game world: bind the scene capture key once, and report what is heard while a capture runs (D-070)
 		soundSystemWwise.BindSceneKey();
+		idSoundSystemLocator::BindSwitchKey();
 		if ( soundSystemWwise.scene.IsActive() ) {
 			soundSystemWwise.scene.MasterVolume( soundSystemWwise.MasterVolume() );
 			ReportHeard();
@@ -206,6 +208,9 @@ void idSoundWorldWwise::DrawEmitters( void ) const {
 	if ( mode == 0 || renderWorld == NULL ) {
 		return;
 	}
+	// the sound engine's name (S-122), as in the OpenAL view
+	const idVec3 labelPos = listenerOrigin + listenerAxis[0] * 40.0f + listenerAxis[1] * 18.0f + listenerAxis[2] * 17.0f;
+	renderWorld->DrawText( idSoundSystemLocator::EngineLabel(), labelPos, 0.08f, idVec4( 0.3f, 1, 1, 1 ), listenerAxis, 0 );
 	for ( int i = 1; i < emitters.Num(); i++ ) {
 		if ( emitters[i] != NULL && emitters[i]->IsAlive() ) {
 			emitters[i]->DrawDebug( renderWorld, listenerOrigin, listenerAxis, mode > 1 );

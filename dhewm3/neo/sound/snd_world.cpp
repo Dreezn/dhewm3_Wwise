@@ -32,6 +32,7 @@ If you have questions concerning this license or the applicable additional terms
 #include "renderer/RenderWorld.h"
 
 #include "sound/snd_local.h"
+#include "sound/snd_locator.h"
 
 /*
 ==================
@@ -963,6 +964,11 @@ void idSoundWorldLocal::PlaceListener( const idVec3& origin, const idMat3& axis,
 		return;
 	}
 
+	// dhewm3 Wwise port (D-072): F8 = s_switchBackend, once, in game, if F8 is unbound
+	if ( rw ) {
+		idSoundSystemLocator::BindSwitchKey();
+	}
+
 	if ( pause44kHz >= 0 ){
 		return;
 	}
@@ -1035,6 +1041,12 @@ void idSoundWorldLocal::ForegroundUpdate( int current44kHzTime ) {
 	// if we are recording an AVI demo, don't use hardware time
 	if ( fpa[0] ) {
 		current44kHzTime = lastAVI44kHz;
+	}
+
+	// dhewm3 Wwise port (S-122): name the sound engine in the s_drawSounds view
+	if ( idSoundSystemLocal::s_drawSounds.GetInteger() && rw ) {
+		const idVec3 labelPos = listenerQU + listenerAxis[0] * 40.0f + listenerAxis[1] * 18.0f + listenerAxis[2] * 17.0f;
+		rw->DrawText( idSoundSystemLocator::EngineLabel(), labelPos, 0.08f, idVec4( 0.3f, 1, 1, 1 ), listenerAxis, 0 );
 	}
 
 	//
