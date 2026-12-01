@@ -1494,6 +1494,15 @@
       "result": "OK",
       "decision": "D-072, D-073",
       "notes": "User check: F8 in play, s_drawSounds 1 under both engines"
+    },
+    {
+      "id": "S-123",
+      "date": "2026-12-01",
+      "phase": "Phase 6",
+      "action": "User report: in Underground_AfterCutscene the lift door marked Communications is lit under OpenAL and dark under Wwise. Checked: the light in view (light_4538) and one further on use lights/biground1_snd, whose colour is sound x parm; the Wwise provider returns CurrentAmplitude 0, so these lights are off, not just steady (about 30 such materials in the game). User declined a steady-light stopgap and asked for the full version: a design for sound-reactive lights for review (no code before approval)",
+      "result": "In progress",
+      "decision": "",
+      "notes": ""
     }
   ],
   "decisions": [
