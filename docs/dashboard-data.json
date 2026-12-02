@@ -1661,10 +1661,10 @@
       "id": "S-141",
       "date": "2026-12-02",
       "phase": "Assignment",
-      "action": "User narrows the flashlight: mounted, on/off only; no HUD, battery or Game Parameter. Asks whether it can then be a mod and still ship as a simple package. Investigating",
-      "result": "In progress",
+      "action": "User narrows the flashlight: mounted, on/off only; no HUD, battery or Game Parameter. Asks whether it can then be a mod and still ship as a simple package. Results (code and pak files read only, nothing built or run): yes, as a data-only mod without replacing any id file, which corrects S-140 point 3. Hook: idWorldspawn::Spawn compiles maps/game/<map>.script when it exists and starts its main(); no single player map ships that file (only id's multiplayer maps do) and all single player main functions are inside namespaces, so a new file does not clash. Design proposal: folder flashlight/ (fs_game flashlight, base.dll as fallback) with script/mounted_flashlight.script (own code), a two-line maps/game/<map>.script per map that includes it, and optionally sound/mounted_flashlight.sndshd with mounted_flashlight_on and mounted_flashlight_off (events Play_mounted_flashlight_on/off under Wwise, D-052). The script spawns an idLight through the existing entityDef light with the flashlight5 material, bound to the player, pitch from getViewAngles each frame, toggled on the edge of BUTTON_5 (bind <key> _button5, no cheats). id material and samples are referenced by name, not copied. Limits: script threads run after the entities think, so pitch can trail one tic (16 ms); no view bob. The flashlight exists only when the map is started with the mod: a save made without it has no flashlight until the next map. With fs_game only saves in the mod's own folder load (Session.cpp LoadGame), so course saves must be made with the mod. Saves made with the mod need it to load. Package: the flashlight folder sits next to dhewm3.exe, found with fs_cdpath; the launcher adds fs_game flashlight, fs_cdpath and the bind. To test in game: light position and lag, crouch, cutscenes, save and load, F8 switch, both backends",
+      "result": "OK",
       "decision": "",
-      "notes": ""
+      "notes": "Proposal waits for the user's approval"
     }
   ],
   "decisions": [
