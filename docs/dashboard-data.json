@@ -1715,10 +1715,10 @@
       "id": "S-147",
       "date": "2026-12-02",
       "phase": "Assignment",
-      "action": "User's answers to the draft of section 8.13: (1) wants these changes in a separate modified copy, the close-to-vanilla version stays intact; (2) footsteps by texture, the five surfaces are fine; (3) the four zones are fine; (4) reverbs: instead of a hard switch, a parameter per zone by the player's distance: 1 inside the zone, falling to 0 at a maximum distance; asks how hard and costly that is; (5) inside/outside is fine; asks for player alive/dead; no invasion State, the assignment starts after that cutscene. Checking feasibility, read only",
-      "result": "In progress",
+      "action": "User's answers to the draft of section 8.13: (1) wants these changes in a separate modified copy, the close-to-vanilla version stays intact; (2) footsteps by texture, the five surfaces are fine; (3) the four zones are fine; (4) reverbs: instead of a hard switch, a parameter per zone by the player's distance: 1 inside the zone, falling to 0 at a maximum distance; asks how hard and costly that is; (5) inside/outside is fine; asks for player alive/dead; no invasion State, the assignment starts after that cutscene. Checking feasibility, read only. Result: feasible; second draft in section 8.13, Q-31 and Q-32 open. Nothing built or run: the user is recording events in Underground meanwhile",
+      "result": "OK",
       "decision": "",
-      "notes": "Q-28, Q-29, Q-30"
+      "notes": "Q-31, Q-32"
     }
   ],
   "decisions": [
@@ -2454,20 +2454,14 @@
   ],
   "questions": [
     {
-      "id": "Q-28",
-      "question": "Footstep Switch (section 8.13): A (recommended): Switch from an editable table by floor texture, 4 or 5 surfaces. Which surfaces? B: Doom's own surface types (nearly all floors are none)",
+      "id": "Q-31",
+      "question": "Separate copy for the course changes (section 8.13): A (recommended): git branch `course` in its own folder and build folder (exception to one build folder). B: one copy of the code, the new syncs on only with the course tables",
       "status": "Open",
       "answer": ""
     },
     {
-      "id": "Q-29",
-      "question": "Inside/outside State (section 8.13): A (recommended): from the zone table, airlocks inside. B: the game's no-air test",
-      "status": "Open",
-      "answer": ""
-    },
-    {
-      "id": "Q-30",
-      "question": "Room reverbs (section 8.13): 4 zones Small, Medium, Large, Outside (recommended) or other definitions; sends by the emitter's zone (recommended) or by the listener's zone",
+      "id": "Q-32",
+      "question": "Zone parameters (section 8.13): approve the design: 4 global parameters 0 to 1 by the player's distance through openings, closed doors block, one maximum distance per zone (draft 10 m)",
       "status": "Open",
       "answer": ""
     }
