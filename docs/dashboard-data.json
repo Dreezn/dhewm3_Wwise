@@ -1575,6 +1575,15 @@
       "result": "Cause likely",
       "decision": "",
       "notes": "User check: on the external display, com_showFPS 1 above 60 means this cause; then +set r_swapInterval 0"
+    },
+    {
+      "id": "S-132",
+      "date": "2026-12-02",
+      "phase": "Phase 6",
+      "action": "User check of S-131 on the second display: with vsync 165 frames per second (game too fast); r_swapInterval 0 fixes it. Confirms the upstream vsync tic pacing: the engine took the display for about 60 Hz (GLimp_GetDisplayRefresh) while the window ran at 165 Hz. Not caused by this project; both backends. Workaround for students on high refresh displays: +set r_swapInterval 0",
+      "result": "OK",
+      "decision": "",
+      "notes": "Engine guard optional, offered to the user"
     }
   ],
   "decisions": [
