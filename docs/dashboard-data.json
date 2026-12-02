@@ -1611,6 +1611,15 @@
       "result": "OK",
       "decision": "",
       "notes": "Proposals wait for the user's approval"
+    },
+    {
+      "id": "S-136",
+      "date": "2026-12-02",
+      "phase": "Assignment",
+      "action": "User chose fixes 1 (StartSound returns the original sample length) and 3 (no reuse of an emitter whose sounds still play); a student's loop mistakes are theirs to learn from. User asked how they affect the original game and the OpenAL path. Code read (results): OpenAL StartSound returns the length of the first sample it plays (the lead-in or the entry chosen from the diversity; a loop returns that sample's length, not 0; stereo counted once). The Wwise provider today returns DurationMax from the bank metadata: the longest entry of a random container, and 0 for a looping event or a missing event, so with the converted content it already differs from OpenAL for loops, random shaders and missing events. OpenAL Free(false) keeps the emitter (REMOVE_STATUS_WAITSAMPLEFINISHED) until its sounds end and only then reuses it; its savegame writes such an emitter as skipped (-1), as the Wwise provider does for a freed emitter. Both fixes change only the Wwise provider (snd_wwise*.cpp): OpenAL code, game code, content and the savegame layout stay as they are",
+      "result": "OK",
+      "decision": "",
+      "notes": "Design proposal waits for the user's approval"
     }
   ],
   "decisions": [
