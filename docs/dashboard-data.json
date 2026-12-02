@@ -1737,6 +1737,15 @@
       "result": "OK",
       "decision": "D-082",
       "notes": "Replace the zip of S-145"
+    },
+    {
+      "id": "S-150",
+      "date": "2026-12-02",
+      "phase": "Assignment",
+      "action": "User: (1) the student readme lists the game syncs; (2) the user records the run through Underground, then decides whether a copy of the map is needed; (3) the sound overlay seems to leave out footsteps, gunshots and player damage; a display on the screen for those would be nice. Readme on branch course; the overlay is checked in the code and proposed, not built yet",
+      "result": "In progress",
+      "decision": "D-083, D-084",
+      "notes": ""
     }
   ],
   "decisions": [
