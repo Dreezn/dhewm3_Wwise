@@ -1,0 +1,101 @@
+// Mounted flashlight (PROJECT_NOTES.md D-080).
+// Source of every maps/game/<map>.script in this mod: edit mods/flashlight/mounted_flashlight.txt
+// and run tools/make_flashlight_mod.py. The copies cannot share an #include: a savegame compiles
+// each script file again on its own, so an included file would be compiled twice.
+//
+// The engine runs main() when the map starts. The light is bound to the player; a key on
+// _button5 toggles it.
+
+#define MF_BUTTON		32		// BUTTON_5, the _button5 command
+#define MF_FORWARD		4		// light position from the player's eyes
+#define MF_SIDE			-8		// right shoulder (negative is right)
+#define MF_DOWN			8
+#define MF_EYE			6		// the eyes are this far below the top of the player's box
+
+namespace mounted_flashlight {
+
+	void run() {
+		entity	wearer;
+		entity	lamp;
+		vector	v;
+		vector	pos;
+		float	height;
+		float	target;
+		float	pressed;
+		float	wasPressed;
+		float	wanted;			// what the player chose
+		float	lit;			// what the light does now (off in cutscenes)
+
+		wearer = sys.getEntity( "player1" );
+		while ( !wearer ) {
+			sys.waitFrame();
+			wearer = sys.getEntity( "player1" );
+		}
+
+		// the beam of the original flashlight, aimed along +x
+		sys.setSpawnArg( "name", "mounted_flashlight" );
+		sys.setSpawnArg( "texture", "lights/mounted_flashlight" );
+		sys.setSpawnArg( "light_target", "1280 0 0" );
+		sys.setSpawnArg( "light_up", "0 0 640" );
+		sys.setSpawnArg( "light_right", "0 -640 0" );
+		sys.setSpawnArg( "start_off", "1" );
+		lamp = sys.spawn( "light" );
+		lamp.setNeverDormant( 1 );
+
+		v = wearer.getMaxs();
+		height = v_z - MF_EYE - MF_DOWN;
+		lamp.setOrigin( wearer.getWorldOrigin() );
+		v = wearer.getViewAngles();
+		v_x = 0;
+		v_z = 0;
+		lamp.setAngles( v );
+		lamp.bind( wearer );
+
+		while ( 1 ) {
+			pressed = wearer.getButtons() & MF_BUTTON;
+			if ( pressed && !wasPressed && !wearer.isHidden() ) {
+				wanted = !wanted;
+				if ( wanted ) {
+					lamp.On();
+					lamp.startSoundShader( "mounted_flashlight_on", SND_CHANNEL_BODY );
+				} else {
+					lamp.Off();
+					lamp.startSoundShader( "mounted_flashlight_off", SND_CHANNEL_BODY );
+				}
+				lit = wanted;
+			}
+			wasPressed = pressed;
+
+			// the player is hidden during a cutscene
+			if ( lit && wearer.isHidden() ) {
+				lamp.Off();
+				lit = 0;
+			}
+			if ( wanted && !lit && !wearer.isHidden() ) {
+				lamp.On();
+				lit = 1;
+			}
+
+			if ( lit ) {
+				// follow the eyes, eased when the player crouches
+				v = wearer.getMaxs();
+				target = v_z - MF_EYE - MF_DOWN;
+				height = height + ( target - height ) * 0.2;
+				pos_x = MF_FORWARD;
+				pos_y = MF_SIDE;
+				pos_z = height;
+				lamp.setOrigin( pos );
+				// the player's body turns with the view, so only the pitch is left
+				v = wearer.getViewAngles();
+				v_y = 0;
+				v_z = 0;
+				lamp.setAngles( v );
+			}
+			sys.waitFrame();
+		}
+	}
+}
+
+void main() {
+	thread mounted_flashlight::run();
+}

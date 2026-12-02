@@ -1,0 +1,12 @@
+// The beam image of the original flashlight (referenced, not copied). "colored" lets the
+// light's colour dim it: On and Off set that colour, and lights/flashlight5 ignores it.
+
+lights/mounted_flashlight
+{
+	{
+		forceHighQuality
+		map		lights/flashlight5.tga
+		zeroClamp
+		colored
+	}
+}

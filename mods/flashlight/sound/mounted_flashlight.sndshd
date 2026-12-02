@@ -1,0 +1,18 @@
+// Placeholder sounds from the player's own Doom 3 (referenced, not copied).
+// Under Wwise these are the events Play_mounted_flashlight_on and Play_mounted_flashlight_off.
+
+mounted_flashlight_on {
+	minDistance	5
+	maxDistance	30
+	volume		0
+
+	sound/electronics/1shot_switch_01.ogg
+}
+
+mounted_flashlight_off {
+	minDistance	5
+	maxDistance	30
+	volume		0
+
+	sound/electronics/1shot_switch_02.ogg
+}
