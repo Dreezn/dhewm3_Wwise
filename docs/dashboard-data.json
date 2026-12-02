@@ -1526,10 +1526,10 @@
       "id": "S-126",
       "date": "2026-12-02",
       "phase": "Phase 6",
-      "action": "User asked for the fix of the light level after loading a save for sounds without a Wwise event (triage, section 7) and approved the proposal (D-076). Implementing in SaveSounds",
-      "result": "In progress",
+      "action": "User asked for the fix of the light level after loading a save for sounds without a Wwise event (triage, section 7) and approved the proposal (D-076). Implemented (build p69): each level sound records whether Wwise posted it; SaveSounds writes the level sounds first (Wwise position and fade when Wwise also plays the sound, else game time since the start; a posted sound Wwise no longer plays has ended and is skipped), then sounds Wwise still plays without a level sound; at most 8. Test: Play_light_flicker_101 bank hidden in the deploy folder (restored after); Underground_AfterCutscene under Wwise, saved as LightTest at 11.1 s into the loop; LightTest loaded under Wwise: light_flicker_101 at 13.6 s, flickering (0.61); same save under OpenAL loads (no new warnings); under Wwise with the bank back the sound plays and the light flickers",
+      "result": "OK",
       "decision": "D-076",
-      "notes": ""
+      "notes": "User check: a save next to a flickering light"
     }
   ],
   "decisions": [

@@ -202,6 +202,7 @@ private:
 		soundShaderParms_t	parms;				// merged, changed by ModifySound
 		float				diversity;
 		int					startMsec;			// world game time of the start (minus the saved play position)
+		bool				posted;				// Wwise plays it (false: no event, or not posted)
 		bool				resolved;			// the curves below were looked up
 		const wwiseLevelCurve_t *first;	// the lead-in, or the entry chosen from the diversity
 		const wwiseLevelCurve_t *loop;	// entries[0], looped after the first one
@@ -243,6 +244,8 @@ private:
 										bool allowSlow, const soundShaderParms_t &over, int *playingIndex );
 	// Drops the playing IDs that Wwise no longer plays.
 	void					PrunePlaying( void ) const;
+	// One sound Wwise plays as a savegame record (Wwise's play position, the fade).
+	void					SaveOneSound( const playingSound_t &sound, int now, savedSound_t &s ) const;
 	// RTPC_Fade of one playing sound at a time (dB).
 	static float			FadeLevel( const playingSound_t &sound, int nowMs );
 	// Sends the emitter volume as RTPC_Volume (offset from the shader volume) to one playing sound.

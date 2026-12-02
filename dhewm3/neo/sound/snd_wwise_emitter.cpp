@@ -229,16 +229,18 @@ int idSoundEmitterWwise::PostShader( const idSoundShader *shader, const s_channe
 	level.parms = merged;
 	level.diversity = diversity;
 	level.startMsec = world->GameMsec();
+	level.posted = false;
 	level.resolved = false;
 	level.first = NULL;
 	level.loop = NULL;
-	levelSounds.Append( level );
+	const int levelIndex = levelSounds.Append( level );
 	ampMsec = -1;
 
 	const bool atListener = listenersOwn || ( merged.soundShaderFlags & SSF_GLOBAL ) != 0;
 	const unsigned long long objectID = atListener ? WwiseSDK::AtListenerObjectID() : gameObjectID;
 	// An event in no bank is not posted (one warning per shader, listed by wwise_missing).
 	unsigned int playingID = haveEvent ? WwiseSDK::PostEventOnObject( eventName.c_str(), objectID ) : 0;
+	levelSounds[levelIndex].posted = ( playingID != 0 );
 
 	if ( idSoundSystemWwise::s_wwiseShowStartSound.GetBool() ) {
 		common->Printf( "Wwise StartSound: emitter %d channel %d %s -> %s%s, %d ms\n",
@@ -431,12 +433,54 @@ int idSoundEmitterWwise::SaveSounds( savedSound_t *out ) {
 	}
 	const int now = Sys_Milliseconds();
 	int count = 0;
-	for ( int i = 0; i < playing.Num() && count < MAX_SAVED_SOUNDS; i++ ) {
-		const playingSound_t &sound = playing[i];
-		if ( sound.shader == NULL ) {
+	idList<bool> saved;
+	saved.SetNum( playing.Num() );
+	for ( int i = 0; i < playing.Num(); i++ ) {
+		saved[i] = false;
+	}
+
+	// The level sounds first (D-076): a sound with no Wwise event still lights its light after a load.
+	for ( int l = 0; l < levelSounds.Num() && count < MAX_SAVED_SOUNDS; l++ ) {
+		const levelSound_t &level = levelSounds[l];
+		if ( level.shader == NULL ) {
 			continue;
 		}
+		int match = -1;
+		for ( int i = 0; i < playing.Num() && match < 0; i++ ) {
+			if ( !saved[i] && playing[i].channel == level.channel && playing[i].shader == level.shader ) {
+				match = i;
+			}
+		}
+		if ( match >= 0 ) {
+			saved[match] = true;
+			SaveOneSound( playing[match], now, out[count++] );		// Wwise's play position and fade
+			continue;
+		}
+		if ( level.posted ) {
+			continue;		// Wwise played it and it has ended
+		}
 		savedSound_t &s = out[count++];
+		s.shader = level.shader;
+		s.channel = level.channel;
+		s.parms = level.parms;
+		s.diversity = level.diversity;
+		s.elapsedMs = Max( 0, world->GameMsec() - level.startMsec );
+		s.hasFade = false;
+		s.fadeStartMs = s.fadeEndMs = 0;
+		s.fadeFrom = s.fadeTo = 0.0f;
+	}
+	// Sounds Wwise still plays without a level sound (a one-shot longer in Wwise than the original).
+	for ( int i = 0; i < playing.Num() && count < MAX_SAVED_SOUNDS; i++ ) {
+		if ( saved[i] || playing[i].shader == NULL ) {
+			continue;
+		}
+		SaveOneSound( playing[i], now, out[count++] );
+	}
+	return count;
+}
+
+void idSoundEmitterWwise::SaveOneSound( const playingSound_t &sound, int now, savedSound_t &s ) const {
+	{
 		s.shader = sound.shader;
 		s.channel = sound.channel;
 		s.parms = sound.parms;
@@ -458,7 +502,6 @@ int idSoundEmitterWwise::SaveSounds( savedSound_t *out ) {
 			s.fadeEndMs = sound.fadeEndMs - now;
 		}
 	}
-	return count;
 }
 
 /*
