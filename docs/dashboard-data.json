@@ -1890,6 +1890,15 @@
       "result": "OK",
       "decision": "D-088",
       "notes": "Q-38"
+    },
+    {
+      "id": "S-167",
+      "date": "2026-12-03",
+      "phase": "Assignment",
+      "action": "User: how do the changes to the first room (after the invasion door) read? Save of 00:30 checked: 8 speakers have an own name in s_shader (83, 84, 85, 86, 90, 91, 343, 344), all seen by merge, none in use by id. Left with the old name near the room: speaker_8, speaker_105. speaker_344 is a one-shot at the player with a name that reads as ambience. The door trigger trigger_once_120 starts 343 and 344; its explosion speaker_340 is deleted. Committed locally on course. Not merged, not run in game",
+      "result": "OK",
+      "decision": "D-088",
+      "notes": "Q-38"
     }
   ],
   "decisions": [
