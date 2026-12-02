@@ -1710,6 +1710,15 @@
       "result": "OK",
       "decision": "",
       "notes": "Q-28, Q-29, Q-30"
+    },
+    {
+      "id": "S-147",
+      "date": "2026-12-02",
+      "phase": "Assignment",
+      "action": "User's answers to the draft of section 8.13: (1) wants these changes in a separate modified copy, the close-to-vanilla version stays intact; (2) footsteps by texture, the five surfaces are fine; (3) the four zones are fine; (4) reverbs: instead of a hard switch, a parameter per zone by the player's distance: 1 inside the zone, falling to 0 at a maximum distance; asks how hard and costly that is; (5) inside/outside is fine; asks for player alive/dead; no invasion State, the assignment starts after that cutscene. Checking feasibility, read only",
+      "result": "In progress",
+      "decision": "",
+      "notes": "Q-28, Q-29, Q-30"
     }
   ],
   "decisions": [
