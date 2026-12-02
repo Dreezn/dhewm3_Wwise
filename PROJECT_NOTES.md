@@ -780,4 +780,171 @@ This is the banner on the dashboard. Update it whenever the next step changes.
 | S-132 | 2026-12-02 | Phase 6 | User check of S-131 on the second display: with vsync 165 frames per second (game too fast); r_swapInterval 0 fixes it. Confirms the upstream vsync tic pacing: the engine took the display for about 60 Hz (GLimp_GetDisplayRefresh) while the window ran at 165 Hz. Not caused by this project; both backends. Workaround for students on high refresh displays: +set r_swapInterval 0 | OK | | Engine guard optional, offered to the user |
 | S-133 | 2026-12-02 | Phase 6 | User: the radio icon is not broken; it went away early because of the speedup (S-132): game timers (the icon reset, the script waits) ran 2.75 times faster than the audio. The icon fix proposed in S-130 is dropped. The dense radio messages at the comm room door were also packed closer by the speedup (the script loop waits are game time) | OK | | |
 | S-134 | 2026-12-02 | Assignment | User asked to plan a student assignment: (1) Doom-side setup, (2) students start from an empty Wwise project and add banks to the game, (3) a capture of a played map section is their brief, (4) a copy of a map with a definite start and end, (5) evaluation elements: States, Game Parameters, Switches, and a Game Parameter for 3 room sizes feeding aux reverb busses; branch or not. Survey (local, results only): banks are read from base/wwise/Windows/ (fixed path; Init.bnk, banks.txt for user-defined banks, Event/ auto banks, resident.txt optional); events must be named Play_<shader> (D-052), missing ones warn once and wwise_missing lists them; the scene capture (wwise_scene_start/stop, D-070) writes the event list CSV; game syncs sent today: RTPC_Volume, RTPC_Fade, RTPC_Spatialization, RTPC_SoundClass0..3, RTPC_Slowmo, RTPC_MasterVolume, state EnviroSuit (RoE only); no switches. Maps: entity edits in a copied .map, the engine has dmap and runAAS; a mod folder (fs_game) without its own game library falls back to the base game library. Reverb: efxs/mc_underground.efx has 62 reverb entries keyed by render area number (OpenAL looks up the listener's area number, then the HUD location name, then default); decay times 0.26 to 3.37 s (12 below 0.9 s, 42 from 0.9 to 2 s, 8 above 2 s); PlaceListener gets the HUD location name, the Wwise world has the render world for the area number. Proposal written for the user | OK | | Plan waits for the user's choices |
-| S-135 | 2026-12-02 | Assignment | User asked what happens when a student's event loops where the shader does not, or the reverse. Code read (results): (a) shader loops, event one-shot: plays once; PrunePlaying drops it so CurrentlyPlaying is false; light flicker and shake follow the shader (unaffected); savegame keeps it as a loop and restarts it once; no warning today (the D-068 warning covers only loops the game adds). (b) shader one-shot, event loops: never ends by itself. A post on SCHANNEL_ANY adds another loop each time (stacking); a freed emitter's loop plays on as an orphan; its length is 0 (Infinite), so StartSound returns 0 ms: radio messages chain and lower the icon after 150 ms, and scripts that wait on the returned length (6 uses in the base scripts: d3dm3, marscity2, monorail) do not wait. Any event length different from the original sample also shifts that timing. Found: AllocSoundEmitter reuses the lowest free emitter at once (Free keeps no wait like OpenAL's REMOVE_STATUS_WAITSAMPLEFINISHED), so a freed emitter's sound still playing (explosion tail, or a student's endless loop) moves with the game object to the new owner and is stopped by the new owner's StopSound(ANY); ClearAllSoundEmitters stops sounds on the emitters' objects but not orphaned sounds at the listener object. Proposals to the user: StartSound returns the original sample length (game timing independent of the Wwise project, as D-074 for lights); a loop mismatch report; do not reuse an emitter while its orphaned sounds play; stop orphans at a map change | OK | | Proposals wait for the user's approval |
+| S-135 | 2026-12-02 | Assignment | User asked what happens when a student's event loops where the shader does not, or the reverse. Code read (results): (a) shader loops, event one-shot: plays once; PrunePlaying drops it so CurrentlyPlaying is false; light flicker and shake follow the shader (unaffected); savegame keeps it as a loop and restarts it once; no warning today (the D-068 warning covers only loops the game adds). (b) shader one-shot, event loops: never ends by itself. A post on SCHANNEL_ANY adds another loop each time (stacking); a freed emitter's loop plays on as an orphan; its length is 0 (Infinite), so StartSound returns 0 ms: radio messages chain and lower the icon after 150 ms, and scripts that wait on the returned length (6 uses in the base scripts: d3dm3, marscity2, monorail) do not wait. Any event length different from the original sample also shifts that timing. Found: AllocSoundEmitter reuses the lowest free emitter at once (Free keeps no wait like OpenAL's REMOVE_STATUS_WAITSAMPLEFINISHED), so a freed emitter's sound still playing (explosion tail, or a student's endless loop) moves with the game object to the new owner and is stopped by the new owner's StopSound(ANY); ClearAllSoundEmitters stops sounds on the emitters' objects but not orphaned sounds at the listener object. Proposals to the user: StartSound returns the original sample length (game timing independent of the Wwise project, as D-074 for lights); a loop mismatch report; do not reuse an emitter while its orphaned sounds play; stop orphans at a map change. Also: a first notes edit for this row cut sections 12.2 to 15 and D-001..D-055 (bad splice in the edit script, pushed as a27727f); restored from the previous commit | OK | | Proposals wait for the user's approval |
+
+**Next step:** see N-01 in §12.0.
+
+### 12.2 Attempts not yet made
+- Phase 0 build: not attempted.
+- Wwise SDK check: not attempted (SDK path unknown, §11 Q1).
+
+### 12.3 Backlog
+
+Work the user asked to keep for later. Remind the user when the current work is done.
+
+| Added | Item | Status |
+|---|---|---|
+| 2026-12-02 | Clean up the Wwise project (user, during S-130) | Open |
+
+## 13. Decisions
+
+| ID | Date | Category | Decision | Reason | Status | Revisit when |
+|---|---|---|---|---|---|---|
+| D-001 | 2026-11-25 | Repository & build | Clone upstream into sub-folder `dhewm3/`, not the workspace root | Keeps upstream history separate from our own files, so both can be in one repo later | Accepted (proposed by assistant, not yet confirmed by user) | Repo layout decision (§11 Q4) |
+| D-002 | 2026-11-25 | Repository & build | Keep the upstream clone unmodified until Phase 1 | Phase 0 needs a clean baseline build | Accepted | Phase 1 start |
+| D-003 | 2026-11-25 | Repository & build | Keep CMake as the primary build; add a Makefile wrapper only if asked | Upstream uses CMake; no top-level Makefile exists | Proposed | §11 Q2 |
+| D-004 | 2026-11-25 | Audio design | Replace the back end under `sound.h`, not the game call sites | Keeps about 200 `StartSound` call sites unchanged | Proposed | Phase 3 review |
+| D-005 | 2026-11-25 | Repository & build | Do not publish to any remote yet | Outward-facing; needs user approval of host and visibility | Superseded by D-010 | §11 Q4 answered |
+| D-006 | 2026-11-25 | Licensing & scope | Doom 3 game data and Wwise SDK never committed | Licensing (§2) | Accepted | Never (unless licence changes) |
+| D-010 | 2026-11-25 | Repository & build | Publish to `https://github.com/Dreezn/dhewm3_Wwise.git` (user's repo) | User asked to host the project there (S-005/S-006). Replaces D-005, which had a duplicate ID | Accepted | Never, unless the repo or visibility changes |
+| D-007 | 2026-11-25 | Repository & build | `dhewm3/` is a git submodule pinned to `505c5c8`, not vendored | Keeps upstream history and a clear pin; can be re-pinned by a logged step | Accepted | Phase 1 (when we start editing upstream code, we may need a fork) |
+| D-008 | 2026-11-25 | Dashboard & process | Project dashboard hosted as an Artifact page; questions and answers stored in the page database | User wants to follow progress and direct the project from a browser | Accepted | Dashboard review |
+| D-009 | 2026-11-25 | Dashboard & process | No GitHub Pages site: dashboard stays a Claude artifact | User chose this over Pages. Repo is private (Pages needs a paid plan on private repos), and a static Pages copy would lose comments and Q&A | Accepted | Repo made public, or Pages needed |
+| D-011 | 2026-11-25 | Dashboard & process | This file is the source of truth. Dashboard data is generated from it by `tools/sync_dashboard.py` | Avoids two copies drifting apart | Accepted | Dashboard tooling changes |
+| D-012 | 2026-11-25 | Dashboard & process | Answers are typed on the dashboard, saved to `data/project/answers/<Q-id>`, and copied into §11 by the assistant when received | User answers alone; the notes stay the record | Accepted | Other people need to answer |
+| D-015 | 2026-11-25 | Dashboard & process | Proceed control removed from the dashboard. The dashboard is for review only; the user gives direction in chat. D-013 is superseded | Pressing Proceed left the desktop app waiting ("no other sessions are waiting for you") and the write did not reach the assistant | Accepted | Dashboard gets a reliable direction channel |
+| D-016 | 2026-11-25 | Licensing & scope | Doom 3 original audio is never uploaded to GitHub. It stays on local disk. Students get a template Wwise project we make ourselves | Answer to Q-05. Licensing (section 2) | Accepted | Never, unless the licence changes |
+| D-017 | 2026-11-25 | Repository & build | Build with CMake only. No Makefile wrapper unless asked | Answer to Q-02. Upstream has no top-level Makefile | Proposed, pending user confirmation | Q-02 confirmed or rejected |
+| D-018 | 2026-11-25 | Repository & build | Windows is the only target for now | Answer to Q-06 | Accepted | Phase 6 or when a second platform is requested |
+| D-019 | 2026-11-25 | Audio design | Wwise 2024.1.18.9194 is at `C:\Audiokinetic\Wwise2024.1.18.9194`. The Authoring project lives in this repo | Answer to Q-01 | Accepted | Wwise upgrade |
+| D-020 | 2026-11-25 | Dashboard & process | The dashboard lists only open questions. Answered questions are removed from the dashboard and recorded as decisions | User request. Decisions record the outcome | Accepted | Question list format changes |
+| D-021 | 2026-11-25 | Repository & build | Use the classic Doom 3 Steam folder (`...\common\Doom 3`) as the game data source. DOOM 3 BFG Edition is not supported by dhewm3 | Upstream README states BFG is not supported. Answer to Q-03 | Accepted | Q-03 decided |
+| D-022 | 2026-11-25 | Repository & build | Fork upstream to Dreezn/dhewm3 and point the submodule at the fork before Phase 1 | Phase 1 edits upstream code, and upstream is read-only for us. Answer to Q-04 | Superseded by D-024 | Q-04 decided |
+| D-023 | 2026-11-25 | Dashboard & process | Summary dashboard is a static page in docs/, published with GitHub Pages, read-only. It replaces the Claude artifact dashboard | User request. Pages is free on a public repo, and the artifact dashboard could not be used for direction | Accepted | Pages policy changes |
+| D-024 | 2026-11-25 | Repository & build | Repository made public. It keeps its link to upstream dhewm3 through the submodule, for reading upstream changes. No GitHub fork is created unless asked | User wants it public and linked as a fork. GitHub cannot turn an existing repo into a fork | Superseded by D-032 | User asks for a real GitHub fork |
+| D-025 | 2026-11-25 | Repository & build | Never make a formal pull request to upstream dhewm3, and never push to it | User rule. Project must not affect upstream | Accepted | Never, unless the user changes it |
+| D-026 | 2026-11-25 | Repository & build | Phase 0 uses the dhewm3-libs `x86_64-w64-mingw32` folder (commit 57c5659) as DHEWM3LIBS, as in the upstream README and the manual attempt. Whether its .lib files link with MSVC is not yet verified | Matches the manual attempt, which produced Debug/dhewm3.exe. Avoids a vcpkg download | Proposed, to verify in Phase 0 | Link fails, or user approves vcpkg |
+| D-027 | 2026-11-25 | Audio design | Do not copy code or files from `dhewm3-1.5.4`. Its Wwise backend files are fully commented out and their origin is unknown. Write our own Wwise backend in this repo | Origin of that tree is unknown, so its files cannot be documented. Requirement: every file we use is documented | Accepted | Origin of the tree is confirmed |
+| D-028 | 2026-11-25 | Repository & build | Prebuilt libraries stay local in `deps/` (git-ignored) and are never committed. They are copied from dhewm3-libs at commit 57c5659, so anyone can reproduce them | Licensing and the user's request. The libraries are third-party binaries | Accepted | Libraries are cleared for upload |
+| D-029 | 2026-11-25 | Licensing & scope | A check runs locally and in CI that fails on any game archive, audio, Wwise bank, Originals folder, binary library or `deps/` file, in tracked files or in history | Ensures no licensed or illegal files go online | Accepted | Rules change |
+| D-030 | 2026-11-25 | Dashboard & process | The dashboard shows the current and upcoming phase with their steps (done green, blocked red, todo grey). The open-questions section is hidden when empty. The main goal is not shown | User request to follow phase progress | Accepted | Dashboard layout changes |
+| D-031 | 2026-11-25 | Repository & build | Carry our Wwise code changes as a patch series in `patches/` in this repo, applied to the dhewm3 submodule at build time with `git apply`. The submodule stays at upstream commit 505c5c8 and is never committed to | Upstream is read-only for us (D-025), and we have no GitHub fork (D-024). Patches keep upstream untouched and the work reproducible | Superseded by D-032 | User chooses a GitHub fork instead |
+| D-032 | 2026-11-25 | Repository & build | dhewm3 is a plain copy in this repo at upstream commit 505c5c8, without upstream history, and the submodule is removed. Our changes are normal commits. This supersedes D-024 and D-031 | No need for upstream history. We keep full control of the project and have no link to the original repo | Accepted | We want upstream fixes (re-import by hand) |
+| D-033 | 2026-11-25 | Licensing & scope | Two upstream GLFW libraries (`neo/libs/imgui/examples/libs/glfw/lib-vc2010-32/glfw3.lib` and `-64`) are allowed in the repo. They come with dhewm3 under its own licence, and all other binaries stay forbidden | Needed to keep the copied source complete. Reviewed in this turn | Accepted | Upstream changes its binaries |
+| D-034 | 2026-11-25 | Dashboard & process | Summary page refreshes every minute, but only after 20 s without input, so it does not disrupt the reader. The dashboard is always refreshed before the next piece of work | User request | Accepted | Refresh rate changes |
+| D-035 | 2026-11-25 | Process | Each planned phase step lists the files and architecture it affects. No code for a phase starts until the user has reviewed those effects | The user wants to supervise architecture decisions and not leave them to the assistant | Accepted | User approves a phase |
+| D-036 | 2026-11-25 | Process | Phase 1 approved by the user. Work follows the §8.2 plan; any deviation from that plan is logged and needs approval first | User approval | Accepted | Plan changes |
+| D-037 | 2026-11-25 | Audio design | Our Wwise backend needs its own blocking file I/O layer (IAkLowLevelIOHook and IAkFileLocationResolver, with batch open, read and write implemented sequentially). We write it ourselves, in neo/sound/snd_wwise_io.cpp, and do not copy the SDK sample. The SDK sample I/O is not used | The SDK samples are not ours to copy. A own layer keeps licences clear, but it is a large piece of architecture. Needs approval | Proposed, pending user decision | User chooses another route |
+| D-038 | 2026-11-25 | Audio design | Use the Wwise SDK's own default file I/O (samples under WWISE_ROOT/SDK/samples/SoundEngine). CMake compiles it from the user's installed SDK when WWISE_ROOT is set. We do not write or copy our own I/O layer, which supersedes D-037 | The user's direction: Wwise handles file loading, use it as intended. Nothing from the SDK is copied into the repo | Accepted | SDK version changes |
+| D-039 | 2026-11-25 | Architecture | The Wwise SDK headers are only included by snd_wwise_sdk.cpp. That file includes no dhewm3 headers. dhewm3's platform.h redefines vsnprintf (and BIT), which conflicts with the SDK headers. snd_wwise.cpp exposes only plain types | Build-time conflict found in S-036. Keeps the game code free of SDK types | Accepted | SDK or dhewm3 header changes |
+| D-040 | 2026-11-25 | Process | Phase 2 approved by the user with 'go' (§8.2). Same rule as D-036: deviations need approval first | User approval | Accepted | Plan changes |
+| D-041 | 2026-11-25 | Dashboard & process | The dashboard lists only proposed decisions. Accepted and superseded decisions remain in the notes (§13) | User request. Logs hold the full record | Accepted | Dashboard layout changes |
+| D-042 | 2026-11-25 | Process | Phase status: Phase 0 and Phase 1 done, Phase 2 current, Phase 3 upcoming. Phase 3 code waits for the user's approval of its §8.2 plan | User direction | Accepted | Phase changes |
+| D-043 | 2026-11-25 | Audio design | Wwise test content is built through the Wwise Authoring API (WAAPI, WwiseConsole waapi-server) by tools/wwise_test_project.js. Tab-delimited import cannot create events | Tab-delimited import rejects events. WAAPI is the supported scripting route | Accepted | Wwise version changes |
+| D-044 | 2026-11-25 | Audio design | Phase 2 uses the SDK default I/O to load banks from base/wwise/Windows/ and a debug console command wwise_play for events. Banks are copied from the generated folder for the test; a build step for this is a later task | Needed for the test. Keeps the game code path to one debug command | Accepted | Phase 3 replaces the debug command with the game route |
+| D-046 | 2026-11-25 | Process | Keep one build folder (build/, RelWithDebInfo). Other builds (Debug, OpenAL-only) are created on demand and deleted after use | Disk space and clarity; the user asked for it | Accepted | A debug investigation needs a second build |
+| D-047 | 2026-11-25 | Architecture | Wwise gets the standard per-frame calls: RenderAudio once per sound tick, one listener game object set as the default listener, and the debug PostEvent asks for play-position tracking. For now this is called from idSoundSystemLocal::AsyncUpdate / AsyncUpdateWrite (dhewm3's existing sound tick) | Required by the SDK (S-061). User approved option A | Accepted | Phase 3 moves the call behind the backend interface |
+| D-048 | 2026-11-25 | Architecture | OpenAL and Wwise go behind one sound backend interface (new Phase 3), even though OpenAL may be removed later. The interface design is written in these notes and approved by the user before any code. Weapon-fire routing moves to Phase 4 | User asked for a clean implementation (option B) | Accepted (design pending review) | Design reviewed |
+| D-049 | 2026-11-25 | Architecture | Backend interface is sound.h (idSoundSystem, idSoundWorld, idSoundEmitter), one full provider per backend. A service locator (idSoundSystemLocator) picks the provider once at start-up and points the soundSystem pointer at it (option 1). The forwarding facade/proxy (option 2) was rejected. Features without a Wwise equivalent get neutral stubs and go to the triage list. Design in §8.3 | Textbook service-provider pattern; less code and no forwarding layer to maintain. Costs one changed line in framework/Common.cpp. Game DLL copies the pointer only after sound start-up | Accepted (user chose option 1) | Backend must be switchable without a restart |
+| D-050 | 2026-11-25 | Audio design | Positions are sent to Wwise in meters (DOOM_TO_METERS), axes converted to Wwise (X right, Y up, Z forward). Doom 3 sound shaders already give minDistance and maxDistance in meters, so Wwise attenuation curves use the same numbers | Matches the shader data and the usual unit in Wwise projects; students author attenuation in meters | Accepted (S-073: Phase 4 listening test passed) | Phase 4 listening test |
+| D-051 | 2026-11-25 | Dashboard & process | Dashboard step log is sorted by step number and shows each step on two lines (date, phase and result; then the action). Phase 2 counts as done on the output capture; the user's listening check is part of P-04.4 | User feedback: the board still showed Phase 2 and was hard to read | Accepted | Dashboard layout changes |
+| D-052 | 2026-11-25 | Audio design | A sound shader plays the Wwise event named Play_<shader> (non-alphanumeric characters become _). Every StartSound posts its event; a missing event gives Wwise's console warning, and wwise_missing lists the shaders whose post failed. Code keeps only the sound.h channel contract (stop a channel, a new sound replaces the old one on its channel, CurrentlyPlaying); random choice, play-once, limits and looping are Wwise event setup. Phase 4 test content uses the original weapon-fire samples, extracted locally and never committed. Design in §8.4 (revision S-069) | User answers to Q-07 and Q-08: missing-event warnings are normal game behaviour; sound behaviour belongs to the sound designer in Wwise. Students add events without code or data changes | Accepted (Q-07, Q-08; revision S-069 approved in S-070) | Phase 4 listening test |
+| D-053 | 2026-11-25 | Audio design | StartSound returns the event's estimated duration (DurationMax) from the bank metadata (<bank>.json) that Wwise writes; 0 for looping, unknown or missing events. The metadata is only read for lengths, posting stays as D-052 (no existence check). Later step, not Phase 5: end-of-event callbacks (queued to the game thread) so the radio and PDA HUD icons follow the real end of the sound; markers for subtitles if needed | Radio and PDA are important for gameplay; their voice lines are single samples, so the estimate is the real length (S-076, S-077). Keeps game code and Doom's scripts unchanged | Accepted | Phase 5 (P-05.3); triage row for callbacks |
+| D-054 | 2026-11-26 | Audio design | Run-time SSF_GLOBAL (speakers, game code) and the listener's own emitter: the sound is posted on a per-world game object kept at the listener, and stays tracked on the emitter's channel. Run-time SSF_OMNIDIRECTIONAL: RTPC_Spatialization on the playing ID (to be checked in P-05.3 that attenuation stays). One event per shader, no _global variants | Wwise fixes 2D/3D per object at authoring; game code sets these flags at run time, so code is needed anyway (S-079) | Accepted | P-05.3; attenuations get full spread at distance 0 |
+| D-055 | 2026-11-26 | Content | Wwise test project banks: one bank per Doom .sndshd file (107 files in the base game, 92 with playable shaders; the samples are 982 MB as WAV (S-081), so the banks use Vorbis; Resurrection of Evil adds its own), all loaded at start. Students' projects may split banks differently; the provider loads the banks listed in a bank list | Follows Id's own grouping; simple to find and replace a category (S-079) | Accepted | P-05.2 |
+| D-014 | 2026-11-25 | Dashboard & process | Dashboard banner shows the current next step (N-01, §12.0) instead of the main goal. The main goal stays in §1 | User asked for the next step to be shown | Accepted | Banner content changes |
+| D-013 | 2026-11-25 | Dashboard & process | Dashboard shows the current main goal (G-01, §1) at the top, and a Proceed control that unlocks when every question is answered and the user confirms the state is reviewed | User asked to direct the next step from the dashboard | Accepted | Proceed gate changes |
+
+## 14. Keeping the summary dashboard in sync
+
+The summary dashboard is a static page in `docs/`, published with GitHub Pages from the `main` branch. It is read-only. It loads `docs/dashboard-data.json`, which is generated from this file.
+
+Single source of truth: this file. Do not edit `docs/dashboard-data.json` by hand.
+
+1. Edit this file: the next step (§12.0), a step (§12.1), a decision (§13), a question (§11) or the goal (§1).
+2. Regenerate: `python tools/sync_dashboard.py`. This writes `docs/dashboard-data.json`. Only open questions are exported.
+3. Commit and push. GitHub Pages republishes the dashboard from the pushed files. The CI workflow `dashboard-sync` fails if the JSON does not match this file (run `python tools/sync_dashboard.py --check` locally to see it).
+4. Answers to open questions are given in chat. The assistant copies them into the Answer column in §11, regenerates the data, and pushes.
+
+Rules: IDs are never reused. A duplicate ID is an error in the sync script. A superseded item keeps its row and gets status "Superseded by <ID>".
+
+
+## 14.1 Dashboard rules
+
+- Every attempt (configure, build, run, test) gets a step row in §12.1, and the dashboard is regenerated and pushed in the same turn.
+- Answered questions are removed from the dashboard: only questions whose status starts with "Open" are shown. The answer stays in §11.
+- Dashboard items about the dashboard itself are hidden: step phases Dashboard, Hosting, Sync and Process, and decisions in the category "Dashboard & process".
+- The dashboard is always refreshed before the next piece of work, so the user can follow along.
+- The summary page reloads its data every minute, but only after 20 seconds without input.
+- The dashboard shows no IDs. Step results are colour-coded: OK (green), BLOCKED or FAILED (red), anything else (amber). Selecting a step shows its linked decisions.
+
+## 15. Build environment and provenance
+
+Every file used in the build must have a known origin, so the build can be replicated from these notes.
+
+### 15.1 Manual attempt (`C:\Workspaces\Vienne\SoloProjects\dhewm3-1.5.4`)
+
+Read-only review. Nothing from this tree is copied into the repo.
+
+- **Source:** a copy of dhewm3 dated 2025, with a `dhewm3-1.5.4.zip` beside it. Origin of the copy is not known. Its `neo/sound/snd_wwise.*` files are entirely commented out.
+- **Configure command (from `LOCAL_CMAKE_BUILD.bat`):** `cmake -S neo -G "Visual Studio 17 2022" -A x64 -DDHEWM3LIBS=<tree>\dhewm3-libs -DWWISE_ROOT="C:\Program Files (x86)\Audiokinetic\Wwise2024.1.2.8726"`.
+- **Wwise path:** `Wwise2024.1.2.8726` is not installed on this machine. Installed Wwise folders are `C:\Audiokinetic\Wwise2024.1.18.9194` (the project's version), `C:\Program Files (x86)\Audiokinetic\Wwise2025.1.4.9062` and `Wwise2019.1.11.7296`.
+- **Build output:** `Debug\dhewm3.exe` exists. It contains no Wwise strings, so it has no Wwise backend.
+- **`dhewm3-libs` folder:** hand-copied and flattened (`bin`, `include`, `lib`, `share` at the top). Matches the x86_64 MinGW folder of `dhewm/dhewm3-libs`, commit `57c5659` (2025-10-11), byte for byte. The `.lib` files are MinGW-format archives. The manual `lib` folder also has `.def` files that are not in the libs repo, so the user probably generated `.lib` files from them. This was not confirmed.
+
+### 15.2 Versions and hashes (dhewm3-libs, commit 57c5659)
+
+| File | SHA-256 (first 16 chars) |
+|---|---|
+| bin/SDL2.dll (SDL 2.32.6) | ab4af8e2e92d0582 |
+| bin/OpenAL32.dll (OpenAL Soft 1.23.1) | 4e2d830d2a3aa85b |
+| bin/libcurl-4.dll (libcurl 8.9.1) | e1ec73f4a000cd98 |
+| lib/SDL2.lib | 6e40d52f515f2283 |
+| lib/OpenAL32.lib | 534e8c9733cf64c3 |
+| lib/libcurl.lib | a0d07379df23e226 |
+
+### 15.3 Local copy
+
+The libraries are copied to `deps/dhewm3-libs/` (git-ignored, see D-028). The configure step should point at `deps\dhewm3-libs_64-w64-mingw32`. Run `python tools/check_licensed_files.py` before every push.
+
+### 15.5 Installation step for Wwise (for everyone building with Wwise)
+
+1. Install Wwise 2024.1.18 (build 9194) with the SDK, through the Audiokinetic installer.
+2. Configure the build with the install root: `-DWWISE_ROOT="C:/Audiokinetic/Wwise2024.1.18.9194"`.
+3. Nothing from the SDK is copied into this repo. The build reads the headers, libraries and default I/O sample code from the installed SDK.
+
+### 15.6 Automated test recipe (no human check needed)
+
+Run the game with commands that write the console to a file and then quit:
+
+`dhewm3.exe +set fs_basepath "<Steam>/common/Doom 3" +set s_backend wwise +conDump wwise_console.txt +quit`
+
+The dump is written to `%USERPROFILE%\Documents\My Games\dhewm3\base\wwise_console.txt`. Warnings are also written to `warnings.txt` in the same folder. Read these files to check start-up messages.
+
+More test commands (Wwise provider): `+set s_wwiseCapture <file.wav>` and `+wwise_capture_stop` write the Wwise output to a .wav file (check it with `py tools/analyze_wav.py <file>`); `+wwise_startsound <shader> [channel]` plays a sound shader through the listener's own emitter (so on the at-listener object, D-054), and `+wwise_startsound` alone reports whether that emitter still plays; `+wwise_playdirect <shader> [channel]` plays a shader as menus and GUIs do (PlayShaderDirectly; an empty name `""` with channel -1 stops it); `+wwise_missing` lists the shaders that had no event. `+wait N` waits N frames; frames can run far faster than 60 per second while nothing is rendered, so check timings in ms (S-072). Savegames (S-099): `saveGame <name>` in a cfg, then a second run with `+loadGame <name>`; with `s_wwiseShowStartSound 1` the console lists each saved sound ('Wwise savegame: ...') and each restart ('Wwise restore: ... at <ms>'). Under OpenAL, `listSoundDecoders` shows the restored streaming sounds. `wwise_test modify <dB>` changes the volume of what the debug emitter plays (ModifySound, S-104). `wwise_test wave` prints the lit pixels and rows of the waveform and meter images (ImageForTime) and the capture callback status (S-106).
+
+### 15.7 Building the Wwise test content (Phase 5)
+
+Needs the user's own Doom 3 data, Node 22 or newer, and ffmpeg on PATH for the samples that only exist as .ogg. Nothing from Doom 3 is committed: the samples go to `deps/` and the Wwise project's `Originals/`, both git-ignored.
+
+1. `python3 tools/extract_doom_sounds.py` reads every sound shader (declared and implicit) from the .pk4 files, extracts the samples to `deps/doom3-sounds/` as .wav, and writes `deps/doom3-sounds/doom_sounds.json` and `doom_sounds_report.txt`. `--no-audio` writes only the JSON.
+2. Start the WAAPI server: `WwiseConsole.exe waapi-server wwise/dhewm3_Audio/dhewm3_Audio.wproj` (WwiseConsole.exe is in the Wwise install, under `Authoring/x64/Release/bin`). Wwise Authoring must not have the project open.
+3. `node tools/wwise_doom_sounds.js --deploy build/RelWithDebInfo/base/wwise/Windows` builds the game parameters, buses, attenuations, one event per shader and one bank per .sndshd group, generates the banks, saves the project, copies Init, TestBank and the banks (.bnk and .json) next to the game and writes `banks.txt`. Other options: `--only <groups>` (comma list), `--remove-others`, `--banks <groups>`, `--skip-build`, `--no-generate`.
+4. Stop the WAAPI server.
+
+Without a Wwise license key the whole project may hold at most 200 media files (Q-13). Test sets that fit:
+
+- Groups: `node tools/wwise_doom_sounds.js --only player,gui,doors,computers,delta2a,alarms --remove-others --deploy build/RelWithDebInfo/base/wwise/Windows`.
+- Speaker loops (S-117, D-068): run `python3 tools/extract_doom_sounds.py` first; it marks the shaders entities loop (entityLoop in the manifest), which the build below turns into looping events and Play_<shader>_Loop variants.
+- Full base game (S-112, D-064): `node tools/wwise_doom_sounds.js --deploy build/RelWithDebInfo/base/wwise/Windows` builds all 92 groups as auto-defined banks (one per event) and deploys Init, TestBank, Event/, Media/, banks.txt and resident.txt (about 118 MB). Needs the license key in the project (D-061). `wwise_banks [list]` in the game shows what the level loaded; `wwise_test bank load|unload|prepare|unprepare <event>`, `bank mem` and `bank loadall` test banks and memory.
+- One map (S-089): `python3 tools/map_sounds.py mc_underground` writes the shaders the map uses to `deps/doom3-sounds/map_mc_underground.json` and prints the media per group. Then `node tools/wwise_doom_sounds.js --only mc_underground,mc_underground_chars,implicit --map mc_underground --no-ambience --remove-others --deploy build/RelWithDebInfo/base/wwise/Windows` builds only those shaders (`--whole <groups>` keeps GUI groups whole; `--no-ambience` drops shaders used only by self-starting speakers). Load a save from the command line with `+loadGame <name>`; it skips the intro and the menu. `--extra <shaders>` keeps named shaders in the set even if the map filter drops them (S-099: `--only mc_underground,mc_underground_chars,implicit,music --extra scape3` adds the music loop, 174 media). The survey also lists sounds that animations start (source `anim`, S-107). Mars City 1 (S-107): `python3 tools/map_sounds.py mars_city1`, then `node tools/wwise_doom_sounds.js --only marscity,implicit,video,player,gui,guitest --map mars_city1 --no-ambience --whole gui --extra guisounds_introsound,guisounds_introvo,guisounds_idlogo --remove-others --deploy build/RelWithDebInfo/base/wwise/Windows` (187 media). To test the startup menu, put the test commands in `autoexec.cfg` (any `+` command other than `set` skips the menu), and remove it afterwards.
+
+### 15.4 Replicating Phase 0 (planned, not yet verified)
+
+1. Clone `https://github.com/dhewm/dhewm3-libs` and check out commit `57c5659`.
+2. Clone this repo with its submodule: `git clone --recurse-submodules https://github.com/Dreezn/dhewm3_Wwise`.
+3. Configure: `cmake -S dhewm3/neo -B build -G "Visual Studio 17 2022" -A x64 -DDHEWM3LIBS=<dhewm3-libs>/x86_64-w64-mingw32`.
+4. Build the Debug or RelWithDebInfo configuration with MSVC.
+5. Run and check (Phase 0 test, see §8).
+
+Step 3 is not verified. The manual attempt used the flattened folder, so it may differ.

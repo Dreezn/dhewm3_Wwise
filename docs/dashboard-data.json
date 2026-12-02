@@ -1607,7 +1607,7 @@
       "id": "S-135",
       "date": "2026-12-02",
       "phase": "Assignment",
-      "action": "User asked what happens when a student's event loops where the shader does not, or the reverse. Code read (results): (a) shader loops, event one-shot: plays once; PrunePlaying drops it so CurrentlyPlaying is false; light flicker and shake follow the shader (unaffected); savegame keeps it as a loop and restarts it once; no warning today (the D-068 warning covers only loops the game adds). (b) shader one-shot, event loops: never ends by itself. A post on SCHANNEL_ANY adds another loop each time (stacking); a freed emitter's loop plays on as an orphan; its length is 0 (Infinite), so StartSound returns 0 ms: radio messages chain and lower the icon after 150 ms, and scripts that wait on the returned length (6 uses in the base scripts: d3dm3, marscity2, monorail) do not wait. Any event length different from the original sample also shifts that timing. Found: AllocSoundEmitter reuses the lowest free emitter at once (Free keeps no wait like OpenAL's REMOVE_STATUS_WAITSAMPLEFINISHED), so a freed emitter's sound still playing (explosion tail, or a student's endless loop) moves with the game object to the new owner and is stopped by the new owner's StopSound(ANY); ClearAllSoundEmitters stops sounds on the emitters' objects but not orphaned sounds at the listener object. Proposals to the user: StartSound returns the original sample length (game timing independent of the Wwise project, as D-074 for lights); a loop mismatch report; do not reuse an emitter while its orphaned sounds play; stop orphans at a map change",
+      "action": "User asked what happens when a student's event loops where the shader does not, or the reverse. Code read (results): (a) shader loops, event one-shot: plays once; PrunePlaying drops it so CurrentlyPlaying is false; light flicker and shake follow the shader (unaffected); savegame keeps it as a loop and restarts it once; no warning today (the D-068 warning covers only loops the game adds). (b) shader one-shot, event loops: never ends by itself. A post on SCHANNEL_ANY adds another loop each time (stacking); a freed emitter's loop plays on as an orphan; its length is 0 (Infinite), so StartSound returns 0 ms: radio messages chain and lower the icon after 150 ms, and scripts that wait on the returned length (6 uses in the base scripts: d3dm3, marscity2, monorail) do not wait. Any event length different from the original sample also shifts that timing. Found: AllocSoundEmitter reuses the lowest free emitter at once (Free keeps no wait like OpenAL's REMOVE_STATUS_WAITSAMPLEFINISHED), so a freed emitter's sound still playing (explosion tail, or a student's endless loop) moves with the game object to the new owner and is stopped by the new owner's StopSound(ANY); ClearAllSoundEmitters stops sounds on the emitters' objects but not orphaned sounds at the listener object. Proposals to the user: StartSound returns the original sample length (game timing independent of the Wwise project, as D-074 for lights); a loop mismatch report; do not reuse an emitter while its orphaned sounds play; stop orphans at a map change. Also: a first notes edit for this row cut sections 12.2 to 15 and D-001..D-055 (bad splice in the edit script, pushed as a27727f); restored from the previous commit",
       "result": "OK",
       "decision": "",
       "notes": "Proposals wait for the user's approval"
@@ -1820,6 +1820,492 @@
       "reason": "Underground as an assignment level: the ambience chatter makes evaluation hard, the lines to the player tell the story (S-128)",
       "status": "Accepted (user: 'you can go ahead with building it'; filter can change later)",
       "revisit": "Muted lines do not play, Sarge lines and objectives still follow, under OpenAL and Wwise"
+    },
+    {
+      "id": "D-001",
+      "date": "2026-11-25",
+      "category": "Repository & build",
+      "decision": "Clone upstream into sub-folder `dhewm3/`, not the workspace root",
+      "reason": "Keeps upstream history separate from our own files, so both can be in one repo later",
+      "status": "Accepted (proposed by assistant, not yet confirmed by user)",
+      "revisit": "Repo layout decision (§11 Q4)"
+    },
+    {
+      "id": "D-002",
+      "date": "2026-11-25",
+      "category": "Repository & build",
+      "decision": "Keep the upstream clone unmodified until Phase 1",
+      "reason": "Phase 0 needs a clean baseline build",
+      "status": "Accepted",
+      "revisit": "Phase 1 start"
+    },
+    {
+      "id": "D-003",
+      "date": "2026-11-25",
+      "category": "Repository & build",
+      "decision": "Keep CMake as the primary build; add a Makefile wrapper only if asked",
+      "reason": "Upstream uses CMake; no top-level Makefile exists",
+      "status": "Proposed",
+      "revisit": "§11 Q2"
+    },
+    {
+      "id": "D-004",
+      "date": "2026-11-25",
+      "category": "Audio design",
+      "decision": "Replace the back end under `sound.h`, not the game call sites",
+      "reason": "Keeps about 200 `StartSound` call sites unchanged",
+      "status": "Proposed",
+      "revisit": "Phase 3 review"
+    },
+    {
+      "id": "D-005",
+      "date": "2026-11-25",
+      "category": "Repository & build",
+      "decision": "Do not publish to any remote yet",
+      "reason": "Outward-facing; needs user approval of host and visibility",
+      "status": "Superseded by D-010",
+      "revisit": "§11 Q4 answered"
+    },
+    {
+      "id": "D-006",
+      "date": "2026-11-25",
+      "category": "Licensing & scope",
+      "decision": "Doom 3 game data and Wwise SDK never committed",
+      "reason": "Licensing (§2)",
+      "status": "Accepted",
+      "revisit": "Never (unless licence changes)"
+    },
+    {
+      "id": "D-010",
+      "date": "2026-11-25",
+      "category": "Repository & build",
+      "decision": "Publish to `https://github.com/Dreezn/dhewm3_Wwise.git` (user's repo)",
+      "reason": "User asked to host the project there (S-005/S-006). Replaces D-005, which had a duplicate ID",
+      "status": "Accepted",
+      "revisit": "Never, unless the repo or visibility changes"
+    },
+    {
+      "id": "D-007",
+      "date": "2026-11-25",
+      "category": "Repository & build",
+      "decision": "`dhewm3/` is a git submodule pinned to `505c5c8`, not vendored",
+      "reason": "Keeps upstream history and a clear pin; can be re-pinned by a logged step",
+      "status": "Accepted",
+      "revisit": "Phase 1 (when we start editing upstream code, we may need a fork)"
+    },
+    {
+      "id": "D-008",
+      "date": "2026-11-25",
+      "category": "Dashboard & process",
+      "decision": "Project dashboard hosted as an Artifact page; questions and answers stored in the page database",
+      "reason": "User wants to follow progress and direct the project from a browser",
+      "status": "Accepted",
+      "revisit": "Dashboard review"
+    },
+    {
+      "id": "D-009",
+      "date": "2026-11-25",
+      "category": "Dashboard & process",
+      "decision": "No GitHub Pages site: dashboard stays a Claude artifact",
+      "reason": "User chose this over Pages. Repo is private (Pages needs a paid plan on private repos), and a static Pages copy would lose comments and Q&A",
+      "status": "Accepted",
+      "revisit": "Repo made public, or Pages needed"
+    },
+    {
+      "id": "D-011",
+      "date": "2026-11-25",
+      "category": "Dashboard & process",
+      "decision": "This file is the source of truth. Dashboard data is generated from it by `tools/sync_dashboard.py`",
+      "reason": "Avoids two copies drifting apart",
+      "status": "Accepted",
+      "revisit": "Dashboard tooling changes"
+    },
+    {
+      "id": "D-012",
+      "date": "2026-11-25",
+      "category": "Dashboard & process",
+      "decision": "Answers are typed on the dashboard, saved to `data/project/answers/<Q-id>`, and copied into §11 by the assistant when received",
+      "reason": "User answers alone; the notes stay the record",
+      "status": "Accepted",
+      "revisit": "Other people need to answer"
+    },
+    {
+      "id": "D-015",
+      "date": "2026-11-25",
+      "category": "Dashboard & process",
+      "decision": "Proceed control removed from the dashboard. The dashboard is for review only; the user gives direction in chat. D-013 is superseded",
+      "reason": "Pressing Proceed left the desktop app waiting (\"no other sessions are waiting for you\") and the write did not reach the assistant",
+      "status": "Accepted",
+      "revisit": "Dashboard gets a reliable direction channel"
+    },
+    {
+      "id": "D-016",
+      "date": "2026-11-25",
+      "category": "Licensing & scope",
+      "decision": "Doom 3 original audio is never uploaded to GitHub. It stays on local disk. Students get a template Wwise project we make ourselves",
+      "reason": "Answer to Q-05. Licensing (section 2)",
+      "status": "Accepted",
+      "revisit": "Never, unless the licence changes"
+    },
+    {
+      "id": "D-017",
+      "date": "2026-11-25",
+      "category": "Repository & build",
+      "decision": "Build with CMake only. No Makefile wrapper unless asked",
+      "reason": "Answer to Q-02. Upstream has no top-level Makefile",
+      "status": "Proposed, pending user confirmation",
+      "revisit": "Q-02 confirmed or rejected"
+    },
+    {
+      "id": "D-018",
+      "date": "2026-11-25",
+      "category": "Repository & build",
+      "decision": "Windows is the only target for now",
+      "reason": "Answer to Q-06",
+      "status": "Accepted",
+      "revisit": "Phase 6 or when a second platform is requested"
+    },
+    {
+      "id": "D-019",
+      "date": "2026-11-25",
+      "category": "Audio design",
+      "decision": "Wwise 2024.1.18.9194 is at `C:\\Audiokinetic\\Wwise2024.1.18.9194`. The Authoring project lives in this repo",
+      "reason": "Answer to Q-01",
+      "status": "Accepted",
+      "revisit": "Wwise upgrade"
+    },
+    {
+      "id": "D-020",
+      "date": "2026-11-25",
+      "category": "Dashboard & process",
+      "decision": "The dashboard lists only open questions. Answered questions are removed from the dashboard and recorded as decisions",
+      "reason": "User request. Decisions record the outcome",
+      "status": "Accepted",
+      "revisit": "Question list format changes"
+    },
+    {
+      "id": "D-021",
+      "date": "2026-11-25",
+      "category": "Repository & build",
+      "decision": "Use the classic Doom 3 Steam folder (`...\\common\\Doom 3`) as the game data source. DOOM 3 BFG Edition is not supported by dhewm3",
+      "reason": "Upstream README states BFG is not supported. Answer to Q-03",
+      "status": "Accepted",
+      "revisit": "Q-03 decided"
+    },
+    {
+      "id": "D-022",
+      "date": "2026-11-25",
+      "category": "Repository & build",
+      "decision": "Fork upstream to Dreezn/dhewm3 and point the submodule at the fork before Phase 1",
+      "reason": "Phase 1 edits upstream code, and upstream is read-only for us. Answer to Q-04",
+      "status": "Superseded by D-024",
+      "revisit": "Q-04 decided"
+    },
+    {
+      "id": "D-023",
+      "date": "2026-11-25",
+      "category": "Dashboard & process",
+      "decision": "Summary dashboard is a static page in docs/, published with GitHub Pages, read-only. It replaces the Claude artifact dashboard",
+      "reason": "User request. Pages is free on a public repo, and the artifact dashboard could not be used for direction",
+      "status": "Accepted",
+      "revisit": "Pages policy changes"
+    },
+    {
+      "id": "D-024",
+      "date": "2026-11-25",
+      "category": "Repository & build",
+      "decision": "Repository made public. It keeps its link to upstream dhewm3 through the submodule, for reading upstream changes. No GitHub fork is created unless asked",
+      "reason": "User wants it public and linked as a fork. GitHub cannot turn an existing repo into a fork",
+      "status": "Superseded by D-032",
+      "revisit": "User asks for a real GitHub fork"
+    },
+    {
+      "id": "D-025",
+      "date": "2026-11-25",
+      "category": "Repository & build",
+      "decision": "Never make a formal pull request to upstream dhewm3, and never push to it",
+      "reason": "User rule. Project must not affect upstream",
+      "status": "Accepted",
+      "revisit": "Never, unless the user changes it"
+    },
+    {
+      "id": "D-026",
+      "date": "2026-11-25",
+      "category": "Repository & build",
+      "decision": "Phase 0 uses the dhewm3-libs `x86_64-w64-mingw32` folder (commit 57c5659) as DHEWM3LIBS, as in the upstream README and the manual attempt. Whether its .lib files link with MSVC is not yet verified",
+      "reason": "Matches the manual attempt, which produced Debug/dhewm3.exe. Avoids a vcpkg download",
+      "status": "Proposed, to verify in Phase 0",
+      "revisit": "Link fails, or user approves vcpkg"
+    },
+    {
+      "id": "D-027",
+      "date": "2026-11-25",
+      "category": "Audio design",
+      "decision": "Do not copy code or files from `dhewm3-1.5.4`. Its Wwise backend files are fully commented out and their origin is unknown. Write our own Wwise backend in this repo",
+      "reason": "Origin of that tree is unknown, so its files cannot be documented. Requirement: every file we use is documented",
+      "status": "Accepted",
+      "revisit": "Origin of the tree is confirmed"
+    },
+    {
+      "id": "D-028",
+      "date": "2026-11-25",
+      "category": "Repository & build",
+      "decision": "Prebuilt libraries stay local in `deps/` (git-ignored) and are never committed. They are copied from dhewm3-libs at commit 57c5659, so anyone can reproduce them",
+      "reason": "Licensing and the user's request. The libraries are third-party binaries",
+      "status": "Accepted",
+      "revisit": "Libraries are cleared for upload"
+    },
+    {
+      "id": "D-029",
+      "date": "2026-11-25",
+      "category": "Licensing & scope",
+      "decision": "A check runs locally and in CI that fails on any game archive, audio, Wwise bank, Originals folder, binary library or `deps/` file, in tracked files or in history",
+      "reason": "Ensures no licensed or illegal files go online",
+      "status": "Accepted",
+      "revisit": "Rules change"
+    },
+    {
+      "id": "D-030",
+      "date": "2026-11-25",
+      "category": "Dashboard & process",
+      "decision": "The dashboard shows the current and upcoming phase with their steps (done green, blocked red, todo grey). The open-questions section is hidden when empty. The main goal is not shown",
+      "reason": "User request to follow phase progress",
+      "status": "Accepted",
+      "revisit": "Dashboard layout changes"
+    },
+    {
+      "id": "D-031",
+      "date": "2026-11-25",
+      "category": "Repository & build",
+      "decision": "Carry our Wwise code changes as a patch series in `patches/` in this repo, applied to the dhewm3 submodule at build time with `git apply`. The submodule stays at upstream commit 505c5c8 and is never committed to",
+      "reason": "Upstream is read-only for us (D-025), and we have no GitHub fork (D-024). Patches keep upstream untouched and the work reproducible",
+      "status": "Superseded by D-032",
+      "revisit": "User chooses a GitHub fork instead"
+    },
+    {
+      "id": "D-032",
+      "date": "2026-11-25",
+      "category": "Repository & build",
+      "decision": "dhewm3 is a plain copy in this repo at upstream commit 505c5c8, without upstream history, and the submodule is removed. Our changes are normal commits. This supersedes D-024 and D-031",
+      "reason": "No need for upstream history. We keep full control of the project and have no link to the original repo",
+      "status": "Accepted",
+      "revisit": "We want upstream fixes (re-import by hand)"
+    },
+    {
+      "id": "D-033",
+      "date": "2026-11-25",
+      "category": "Licensing & scope",
+      "decision": "Two upstream GLFW libraries (`neo/libs/imgui/examples/libs/glfw/lib-vc2010-32/glfw3.lib` and `-64`) are allowed in the repo. They come with dhewm3 under its own licence, and all other binaries stay forbidden",
+      "reason": "Needed to keep the copied source complete. Reviewed in this turn",
+      "status": "Accepted",
+      "revisit": "Upstream changes its binaries"
+    },
+    {
+      "id": "D-034",
+      "date": "2026-11-25",
+      "category": "Dashboard & process",
+      "decision": "Summary page refreshes every minute, but only after 20 s without input, so it does not disrupt the reader. The dashboard is always refreshed before the next piece of work",
+      "reason": "User request",
+      "status": "Accepted",
+      "revisit": "Refresh rate changes"
+    },
+    {
+      "id": "D-035",
+      "date": "2026-11-25",
+      "category": "Process",
+      "decision": "Each planned phase step lists the files and architecture it affects. No code for a phase starts until the user has reviewed those effects",
+      "reason": "The user wants to supervise architecture decisions and not leave them to the assistant",
+      "status": "Accepted",
+      "revisit": "User approves a phase"
+    },
+    {
+      "id": "D-036",
+      "date": "2026-11-25",
+      "category": "Process",
+      "decision": "Phase 1 approved by the user. Work follows the §8.2 plan; any deviation from that plan is logged and needs approval first",
+      "reason": "User approval",
+      "status": "Accepted",
+      "revisit": "Plan changes"
+    },
+    {
+      "id": "D-037",
+      "date": "2026-11-25",
+      "category": "Audio design",
+      "decision": "Our Wwise backend needs its own blocking file I/O layer (IAkLowLevelIOHook and IAkFileLocationResolver, with batch open, read and write implemented sequentially). We write it ourselves, in neo/sound/snd_wwise_io.cpp, and do not copy the SDK sample. The SDK sample I/O is not used",
+      "reason": "The SDK samples are not ours to copy. A own layer keeps licences clear, but it is a large piece of architecture. Needs approval",
+      "status": "Proposed, pending user decision",
+      "revisit": "User chooses another route"
+    },
+    {
+      "id": "D-038",
+      "date": "2026-11-25",
+      "category": "Audio design",
+      "decision": "Use the Wwise SDK's own default file I/O (samples under WWISE_ROOT/SDK/samples/SoundEngine). CMake compiles it from the user's installed SDK when WWISE_ROOT is set. We do not write or copy our own I/O layer, which supersedes D-037",
+      "reason": "The user's direction: Wwise handles file loading, use it as intended. Nothing from the SDK is copied into the repo",
+      "status": "Accepted",
+      "revisit": "SDK version changes"
+    },
+    {
+      "id": "D-039",
+      "date": "2026-11-25",
+      "category": "Architecture",
+      "decision": "The Wwise SDK headers are only included by snd_wwise_sdk.cpp. That file includes no dhewm3 headers. dhewm3's platform.h redefines vsnprintf (and BIT), which conflicts with the SDK headers. snd_wwise.cpp exposes only plain types",
+      "reason": "Build-time conflict found in S-036. Keeps the game code free of SDK types",
+      "status": "Accepted",
+      "revisit": "SDK or dhewm3 header changes"
+    },
+    {
+      "id": "D-040",
+      "date": "2026-11-25",
+      "category": "Process",
+      "decision": "Phase 2 approved by the user with 'go' (§8.2). Same rule as D-036: deviations need approval first",
+      "reason": "User approval",
+      "status": "Accepted",
+      "revisit": "Plan changes"
+    },
+    {
+      "id": "D-041",
+      "date": "2026-11-25",
+      "category": "Dashboard & process",
+      "decision": "The dashboard lists only proposed decisions. Accepted and superseded decisions remain in the notes (§13)",
+      "reason": "User request. Logs hold the full record",
+      "status": "Accepted",
+      "revisit": "Dashboard layout changes"
+    },
+    {
+      "id": "D-042",
+      "date": "2026-11-25",
+      "category": "Process",
+      "decision": "Phase status: Phase 0 and Phase 1 done, Phase 2 current, Phase 3 upcoming. Phase 3 code waits for the user's approval of its §8.2 plan",
+      "reason": "User direction",
+      "status": "Accepted",
+      "revisit": "Phase changes"
+    },
+    {
+      "id": "D-043",
+      "date": "2026-11-25",
+      "category": "Audio design",
+      "decision": "Wwise test content is built through the Wwise Authoring API (WAAPI, WwiseConsole waapi-server) by tools/wwise_test_project.js. Tab-delimited import cannot create events",
+      "reason": "Tab-delimited import rejects events. WAAPI is the supported scripting route",
+      "status": "Accepted",
+      "revisit": "Wwise version changes"
+    },
+    {
+      "id": "D-044",
+      "date": "2026-11-25",
+      "category": "Audio design",
+      "decision": "Phase 2 uses the SDK default I/O to load banks from base/wwise/Windows/ and a debug console command wwise_play for events. Banks are copied from the generated folder for the test; a build step for this is a later task",
+      "reason": "Needed for the test. Keeps the game code path to one debug command",
+      "status": "Accepted",
+      "revisit": "Phase 3 replaces the debug command with the game route"
+    },
+    {
+      "id": "D-046",
+      "date": "2026-11-25",
+      "category": "Process",
+      "decision": "Keep one build folder (build/, RelWithDebInfo). Other builds (Debug, OpenAL-only) are created on demand and deleted after use",
+      "reason": "Disk space and clarity; the user asked for it",
+      "status": "Accepted",
+      "revisit": "A debug investigation needs a second build"
+    },
+    {
+      "id": "D-047",
+      "date": "2026-11-25",
+      "category": "Architecture",
+      "decision": "Wwise gets the standard per-frame calls: RenderAudio once per sound tick, one listener game object set as the default listener, and the debug PostEvent asks for play-position tracking. For now this is called from idSoundSystemLocal::AsyncUpdate / AsyncUpdateWrite (dhewm3's existing sound tick)",
+      "reason": "Required by the SDK (S-061). User approved option A",
+      "status": "Accepted",
+      "revisit": "Phase 3 moves the call behind the backend interface"
+    },
+    {
+      "id": "D-048",
+      "date": "2026-11-25",
+      "category": "Architecture",
+      "decision": "OpenAL and Wwise go behind one sound backend interface (new Phase 3), even though OpenAL may be removed later. The interface design is written in these notes and approved by the user before any code. Weapon-fire routing moves to Phase 4",
+      "reason": "User asked for a clean implementation (option B)",
+      "status": "Accepted (design pending review)",
+      "revisit": "Design reviewed"
+    },
+    {
+      "id": "D-049",
+      "date": "2026-11-25",
+      "category": "Architecture",
+      "decision": "Backend interface is sound.h (idSoundSystem, idSoundWorld, idSoundEmitter), one full provider per backend. A service locator (idSoundSystemLocator) picks the provider once at start-up and points the soundSystem pointer at it (option 1). The forwarding facade/proxy (option 2) was rejected. Features without a Wwise equivalent get neutral stubs and go to the triage list. Design in §8.3",
+      "reason": "Textbook service-provider pattern; less code and no forwarding layer to maintain. Costs one changed line in framework/Common.cpp. Game DLL copies the pointer only after sound start-up",
+      "status": "Accepted (user chose option 1)",
+      "revisit": "Backend must be switchable without a restart"
+    },
+    {
+      "id": "D-050",
+      "date": "2026-11-25",
+      "category": "Audio design",
+      "decision": "Positions are sent to Wwise in meters (DOOM_TO_METERS), axes converted to Wwise (X right, Y up, Z forward). Doom 3 sound shaders already give minDistance and maxDistance in meters, so Wwise attenuation curves use the same numbers",
+      "reason": "Matches the shader data and the usual unit in Wwise projects; students author attenuation in meters",
+      "status": "Accepted (S-073: Phase 4 listening test passed)",
+      "revisit": "Phase 4 listening test"
+    },
+    {
+      "id": "D-051",
+      "date": "2026-11-25",
+      "category": "Dashboard & process",
+      "decision": "Dashboard step log is sorted by step number and shows each step on two lines (date, phase and result; then the action). Phase 2 counts as done on the output capture; the user's listening check is part of P-04.4",
+      "reason": "User feedback: the board still showed Phase 2 and was hard to read",
+      "status": "Accepted",
+      "revisit": "Dashboard layout changes"
+    },
+    {
+      "id": "D-052",
+      "date": "2026-11-25",
+      "category": "Audio design",
+      "decision": "A sound shader plays the Wwise event named Play_<shader> (non-alphanumeric characters become _). Every StartSound posts its event; a missing event gives Wwise's console warning, and wwise_missing lists the shaders whose post failed. Code keeps only the sound.h channel contract (stop a channel, a new sound replaces the old one on its channel, CurrentlyPlaying); random choice, play-once, limits and looping are Wwise event setup. Phase 4 test content uses the original weapon-fire samples, extracted locally and never committed. Design in §8.4 (revision S-069)",
+      "reason": "User answers to Q-07 and Q-08: missing-event warnings are normal game behaviour; sound behaviour belongs to the sound designer in Wwise. Students add events without code or data changes",
+      "status": "Accepted (Q-07, Q-08; revision S-069 approved in S-070)",
+      "revisit": "Phase 4 listening test"
+    },
+    {
+      "id": "D-053",
+      "date": "2026-11-25",
+      "category": "Audio design",
+      "decision": "StartSound returns the event's estimated duration (DurationMax) from the bank metadata (<bank>.json) that Wwise writes; 0 for looping, unknown or missing events. The metadata is only read for lengths, posting stays as D-052 (no existence check). Later step, not Phase 5: end-of-event callbacks (queued to the game thread) so the radio and PDA HUD icons follow the real end of the sound; markers for subtitles if needed",
+      "reason": "Radio and PDA are important for gameplay; their voice lines are single samples, so the estimate is the real length (S-076, S-077). Keeps game code and Doom's scripts unchanged",
+      "status": "Accepted",
+      "revisit": "Phase 5 (P-05.3); triage row for callbacks"
+    },
+    {
+      "id": "D-054",
+      "date": "2026-11-26",
+      "category": "Audio design",
+      "decision": "Run-time SSF_GLOBAL (speakers, game code) and the listener's own emitter: the sound is posted on a per-world game object kept at the listener, and stays tracked on the emitter's channel. Run-time SSF_OMNIDIRECTIONAL: RTPC_Spatialization on the playing ID (to be checked in P-05.3 that attenuation stays). One event per shader, no _global variants",
+      "reason": "Wwise fixes 2D/3D per object at authoring; game code sets these flags at run time, so code is needed anyway (S-079)",
+      "status": "Accepted",
+      "revisit": "P-05.3; attenuations get full spread at distance 0"
+    },
+    {
+      "id": "D-055",
+      "date": "2026-11-26",
+      "category": "Content",
+      "decision": "Wwise test project banks: one bank per Doom .sndshd file (107 files in the base game, 92 with playable shaders; the samples are 982 MB as WAV (S-081), so the banks use Vorbis; Resurrection of Evil adds its own), all loaded at start. Students' projects may split banks differently; the provider loads the banks listed in a bank list",
+      "reason": "Follows Id's own grouping; simple to find and replace a category (S-079)",
+      "status": "Accepted",
+      "revisit": "P-05.2"
+    },
+    {
+      "id": "D-014",
+      "date": "2026-11-25",
+      "category": "Dashboard & process",
+      "decision": "Dashboard banner shows the current next step (N-01, §12.0) instead of the main goal. The main goal stays in §1",
+      "reason": "User asked for the next step to be shown",
+      "status": "Accepted",
+      "revisit": "Banner content changes"
+    },
+    {
+      "id": "D-013",
+      "date": "2026-11-25",
+      "category": "Dashboard & process",
+      "decision": "Dashboard shows the current main goal (G-01, §1) at the top, and a Proceed control that unlocks when every question is answered and the user confirms the state is reviewed",
+      "reason": "User asked to direct the next step from the dashboard",
+      "status": "Accepted",
+      "revisit": "Proceed gate changes"
     }
   ],
   "questions": []
