@@ -1593,6 +1593,15 @@
       "result": "OK",
       "decision": "",
       "notes": ""
+    },
+    {
+      "id": "S-134",
+      "date": "2026-12-02",
+      "phase": "Assignment",
+      "action": "User asked to plan a student assignment: (1) Doom-side setup, (2) students start from an empty Wwise project and add banks to the game, (3) a capture of a played map section is their brief, (4) a copy of a map with a definite start and end, (5) evaluation elements: States, Game Parameters, Switches, and a Game Parameter for 3 room sizes feeding aux reverb busses; branch or not. Survey of what exists, then a proposal",
+      "result": "In progress",
+      "decision": "",
+      "notes": ""
     }
   ],
   "decisions": [
