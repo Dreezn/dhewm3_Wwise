@@ -1530,6 +1530,15 @@
       "result": "OK",
       "decision": "D-076",
       "notes": "User check: a save next to a flickering light"
+    },
+    {
+      "id": "S-127",
+      "date": "2026-12-02",
+      "phase": "Phase 6",
+      "action": "User asked how to fix screen shake and approved the proposal (D-077): keep the shakes of emitters freed on explosion in the world. Implementing",
+      "result": "In progress",
+      "decision": "D-077",
+      "notes": ""
     }
   ],
   "decisions": [
@@ -1721,6 +1730,15 @@
       "reason": "A sound with no event in the student's project was not saved, so its light went dark after a load (visuals must not depend on the Wwise project, D-074)",
       "status": "Accepted (user: 'do it')",
       "revisit": "Light whose event is removed still flickers after a load under Wwise; same save loads under OpenAL"
+    },
+    {
+      "id": "D-077",
+      "date": "2026-12-02",
+      "category": "Screen shake",
+      "decision": "Shakes of freed emitters (section 8.12, point 4): on a non-immediate Free the emitter hands its level sounds with shakes > 0 to the world, with its position at that moment. The world keeps them grouped per freed emitter and adds each group to CurrentShakeAmplitudeForPosition like an emitter (same span, volume, distance and shakes math, atan formula). One-shots go when their sample ends, loops stay until the world stops its sounds; the list is cleared on StopAllSounds, ClearAllSoundEmitters and level changes, capped at 32 groups (oldest dropped), not saved. Level sounds without shakes are dropped on Free as before. Test command `wwise_test shake <shader> [distance]`",
+      "reason": "Projectiles and barrels free their emitter when they explode, so the explosion shake was lost; OpenAL keeps a freed emitter until its sounds end (REMOVE_STATUS_WAITSAMPLEFINISHED)",
+      "status": "Accepted (user: 'yup, go ahead!')",
+      "revisit": "wwise_test shake gives a positive shake that ends with the sample; rocket at a wall shakes like OpenAL (user check)"
     },
     {
       "id": "D-001",
