@@ -1850,8 +1850,8 @@
       "id": "S-162",
       "date": "2026-12-02",
       "phase": "Assignment",
-      "action": "User: can sound shader names be invented, mapped to events the students can use? Engine code read, nothing built. Yes, with a definition (.sndshd): a name without one counts as a map data error (D-066) and its missing event is not listed for the student. Design proposed in section 8.14 (Q-38). Also read the editor autosave with the merge code: DarkRadiant drops keys with an empty value (242 soundgroup, 4 on_activate, 1 model), which merge would take over as removed although an empty value can override the inherited one. Fixing that in tools/course_map.py",
-      "result": "In progress",
+      "action": "User: can sound shader names be invented, mapped to events the students can use? Engine code read, nothing built. Yes, with a definition (.sndshd): a name without one counts as a map data error (D-066) and its missing event is not listed for the student. Design proposed in section 8.14 (Q-38). Also read the editor autosave with the merge code: DarkRadiant drops keys with an empty value (242 soundgroup, 4 on_activate, 1 model), which merge would take over as removed although an empty value can override the inherited one. Fixed in tools/course_map.py: empty keys stay. First check of a file really saved by DarkRadiant: 91 report lines, brush text unchanged, no empty key lost. 1 problem: comm_zombie is removed in the copy but the level script triggers it and it targets return_objective_relay, so it stays. DarkRadiant also seems to have written s_mindistance and s_maxdistance on speakers (55 lines): not looked into. The user removed the adrenaline by hand. Not merged and not run in game. Committed locally on course",
+      "result": "OK",
       "decision": "D-088",
       "notes": "Q-38"
     }
