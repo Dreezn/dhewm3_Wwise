@@ -1814,10 +1814,10 @@
       "id": "S-158",
       "date": "2026-12-02",
       "phase": "Assignment",
-      "action": "User: delete the online course branch; and wants to remove the emitters by hand in the level editor, is that possible, can the sounds be authored there? Deleting the branch on GitHub only; checking the editors in the code",
-      "result": "In progress",
+      "action": "User: delete the online course branch; and wants to remove the emitters by hand in the level editor, is that possible, can the sounds be authored there? Result: branch course deleted on GitHub (only main is left there; the local branch course is at the same commit, 3ba37e3, nothing lost). Editors, code read only, nothing tried: dhewm3 has id's level editor and sound editor (editor, editSounds), but this build has TOOLS off and the MFC header afxwin.h was not found on this PC; DarkRadiant is not installed here. g_editEntityMode 2 is the in-game sound mode; deleteSelected deletes in the running game only. Proposal: the user edits a copy of the map in DarkRadiant; a small tool takes over only the entity changes (removed, changed, added) into the original map, so the brushes and their checksum stay unchanged whatever the editor writes",
+      "result": "OK",
       "decision": "D-087",
-      "notes": ""
+      "notes": "Q-34"
     }
   ],
   "decisions": [
@@ -2107,7 +2107,7 @@
       "decision": "Branch course does not need to be online; a local git is enough. From now on only main is pushed",
       "reason": "The user says so; the course version may hold a copy of an id map, which may not be in the public repo",
       "status": "Accepted (user)",
-      "revisit": "The existing online branch course is still there; removing it needs the user's word"
+      "revisit": "The user wants course online again (the online branch was deleted in S-158)"
     },
     {
       "id": "D-001",
