@@ -603,6 +603,37 @@ No switches and no triggers exist yet. Wwise's built-in parameters (distance, az
 
 **Also possible, not in this draft.** A State for the story (before and after the invasion in Underground). The event that would trigger it has not been looked up.
 
+### 8.14 Course version of Underground: map edits, restart after death, end screen (DRAFT, not approved; Q-34 to Q-37)
+
+Source: the map and script of the base game read locally (S-156), the user's recording (S-155). Nothing is built or tried in game.
+
+**Way of working (recommended).** No copy of the map, no change to an id file. The mod already has its own `maps/game/mc_underground.script`, started by the engine at map start (D-080); the edits become script calls in it (own text, safe for the repo), from a new source `mods/flashlight/course_mc_underground.txt` that `tools/make_flashlight_mod.py` adds for this map only. Branch `course`. So a copy of the map is not needed for these edits. Saves made before the edits keep the old state: a new start save is needed after every change of the scripts or the edits.
+
+1. **Door before the save.** `func_door_74` and `func_door_75` (team goosp221, -628 -3152): opening them starts the invasion cutscene (`trigger_relay_244`). The script locks them (`lock(1)`, which also closes them) once the player is out of the doorway after the cutscene. Derived from the map data (positions of the save, the door and the relay); to be checked by walking.
+2. **Adrenaline.** One in the map: `powerup_adrenaline_1` (-852 -1384 -243). `remove()`.
+3. **Bridge.** 8 pieces in 4 pairs. `saftey_bridge_forth` starts a pair, waits 1 s, starts the next (3 waits); a pair takes about 6 s. A wait of 0.25 s instead of 1 s saves about 2 s of about 9 s (estimate; not all movement times were read). The computer voice says 7 seconds. More speed needs faster pieces (2 s per movement -> about 1.2 s), but sounds such as mcu_support_2s are made for that length. Our script can call the pair function. Risk: the id thread `underarm_work` first stores the arm, then calls the id function, so our function must take over at that moment; to be prototyped.
+4. **Shotgun pit.** `trigger_once_81` (1079 706) calls `drop_floor_down`; it also enables the shotgun, shells and armour lying on that floor. The script removes the trigger: the floor stays. The floor sound of the recording (293 s) and the shotgun pickup come together, so this is where the user got the shotgun. Recommended: the script enables the items itself, so the shotgun can still be picked up. The zombies and the 2 speakers of the pit then do not occur.
+5. **End screen.** The script watches the player's position after the cutscene of the imps (`impintrotrigger`, 888 680). End point: to be chosen by the user; the recording ended at 520 312 204. Screen: own GUI file `guis/course_end.gui` (end of the assignment; buttons restart and quit), shown like the death menu. Needs a small engine addition (a session command next to "died" in Session.cpp and Session_menu.cpp, course only, about 20 lines); the script sends it with a spawned `target_sessionCommand`. Alternative without engine code: fade to black and back to the main menu, without text.
+
+**Restart after death.** Today the death menu has a Restart button: it loads the autosave of the map, and without one it starts the map again. Recommended: the course starts from a save just after the cutscene, and the same file is the autosave, so Restart returns there. Without code: one click after death. With a few lines in Session.cpp (course): it loads at once, no menu. `+map` writes a new autosave at the map start, so the student launcher must use `+loadGame`. The save is made on the final build and ships in the package, never in the repo.
+
+**Events of the recording (S-156).** 297 rows, 297 unique event names and shaders. By the map entity that uses the shader (one used by a speaker and by something else counts as speaker):
+
+| Group | Events |
+|---|---|
+| Speakers in the level, looping ambience (55 always on, 11 triggered, 9 partly) | 75 |
+| Speakers in the level, one-shot, triggered (also airlock parts, battle voices, stingers) | 38 |
+| Global speakers at the player, one-shot, triggered (the ambience triggers on the player) | 7 |
+| Gameplay and definitions: player, weapons, monsters, GUI, pickups, impacts | 113 |
+| Doors, elevators and radio messages (func entities) | 28 |
+| Machines and others started by the map script | 20 |
+| Lights (flicker, hum, break) | 14 |
+| Moveable objects | 2 |
+
+The 120 speaker events are the first candidates to filter. Full list with an empty keep column: `build/underground_events.csv` (local, git-ignored). Not captured: the player's death and what follows (the user did not die).
+
+**Filtering, when the user has chosen.** A: the events only leave the assignment list; the speakers stay and their events show up as missing. B (recommended): the script removes the filtered speakers, so they are gone from the game and from `wwise_missing` (works for speakers; the other groups stay).
+
 ## 9. Test plan
 
 - Build: `cmake` configure + build succeeds on Windows (MSVC) with and without `WWISE_SDK_ROOT`.
@@ -655,6 +686,10 @@ This table is the source of truth for the dashboard's open-questions list. Answe
 | Q-31 | Separate copy for the course changes (section 8.13): A (recommended): git branch `course` in its own folder and build folder (exception to one build folder). B: one copy of the code, the new syncs on only with the course tables | Answered (D-083) | A: a copy for the features |
 | Q-32 | Zone parameters (section 8.13): approve the design: 4 global parameters 0 to 1 by the player's distance through openings, closed doors block, one maximum distance per zone (draft 10 m) | Answered (D-084) | Approved |
 | Q-33 | Sound overlay: a list on the screen for the player's own sounds (end of section 8.10): approve the design? | Answered (D-085) | Yes, on course only |
+| Q-34 | Course map edits (section 8.14): approve the script way and the five edits? Is func_door_74/75 the right door? | Open | |
+| Q-35 | Shotgun pit: keep the shotgun on the closed floor (recommended) or leave it out? | Open | |
+| Q-36 | End screen: where does it start, own screen with a small engine addition (recommended) or fade to the main menu? After death: Restart button or load at once? | Open | |
+| Q-37 | Events: which speaker events leave the assignment (build/underground_events.csv); remove their speakers from the game (B, recommended) or only leave the list (A)? | Open | |
 
 ## 12. Progress log
 
@@ -863,7 +898,7 @@ This is the banner on the dashboard. Update it whenever the next step changes.
 | S-153 | 2026-12-02 | Assignment | User: the Wwise course line does not fit on the screen; remove it and show its elements with s_drawSounds, on separate lines (D-086). Built on course (c09; the link waited until the user closed the game). idWwiseCourse::DrawState draws Area, Environment, PlayerLife, the zones, Surface and Texture on separate lines above the list; s_wwiseCourse is gone; readme and table comments name s_drawSounds 1 instead. Screenshots at 1024x768: everything fits, also with the scene capture label and a texture name. Other resolutions not checked. First layout run: the footstep and sound list part was empty (too short); second run: the player died at 2800 -1400 130 without a damage command; third run at the map start: footsteps with [Metal] x3, pistol raise, and damage player1 10 gives Play_player_sounds_pain_small in the list without dying | OK | D-086 | |
 | S-154 | 2026-12-02 | Assignment | User: the mounted flashlight does not toggle in the recording run (course exe, +map). Cause: no key was bound; only the student launcher binds L, the recording shortcut does not. After 'bind l _button5' in the console the user reports that it works; the binding is in My Games/dhewm3/flashlight/dhewm.cfg. The user's report, not tested by Claude | OK | D-080 | |
 | S-155 | 2026-12-02 | Assignment | The user's recording of the chosen part of Underground (course build, +map): mc_underground_20261202_222723.csv in My Games/dhewm3/flashlight/scenes, 425 s, 297 events, 67 at the listener, 96 looping; listener from -478 -3042 644 to 520 312 204. Only counted so far; which part it covers and whether a copy of the map is needed is not evaluated yet | OK | D-070 | |
-| S-156 | 2026-12-02 | Assignment | User, after the recording: (1) the user did not die in the run, so death and what follows is not captured (remind the user); (2) ideally the game restarts from the save after a death; (3) map edits for the course: close the door just before the save for good, remove adrenaline, extend the bridge faster (shorter wait between the pieces), block or remove the shotgun pit, an 'end of assignment' screen past the room that introduces the 2 imps; (4) of the 297 events: how many are ambience placed in the level, how many ambience triggers on the player, are they unique. Investigation and proposal only, nothing built | In progress | D-070, D-083 | |
+| S-156 | 2026-12-02 | Assignment | User, after the recording: (1) the user did not die in the run, so death and what follows is not captured (remind the user); (2) ideally the game restarts from the save after a death; (3) map edits for the course: close the door just before the save for good, remove adrenaline, extend the bridge faster (shorter wait between the pieces), block or remove the shotgun pit, an 'end of assignment' screen past the room that introduces the 2 imps; (4) of the 297 events: how many are ambience placed in the level, how many ambience triggers on the player, are they unique. Done: base game map and script read locally, design draft in section 8.14; all edits look possible from the mod's own script, no map copy. Events: 297 rows, all unique; 120 from speakers (75 looping, 38 one-shot in the level, 7 at the player). Nothing built or tried in game | OK | D-070, D-083 | Q-34 to Q-37 |
 
 **Next step:** see N-01 in §12.0.
 
@@ -878,6 +913,7 @@ Work the user asked to keep for later. Remind the user when the current work is 
 | Added | Item | Status |
 |---|---|---|
 | 2026-12-02 | Clean up the Wwise project (user, during S-130) | Open |
+| 2026-12-02 | Record the player's death in Underground: the user did not die in the recorded run, so death and what follows are not captured (user, S-156) | Open |
 
 ## 13. Decisions
 

@@ -1796,10 +1796,10 @@
       "id": "S-156",
       "date": "2026-12-02",
       "phase": "Assignment",
-      "action": "User, after the recording: (1) the user did not die in the run, so death and what follows is not captured (remind the user); (2) ideally the game restarts from the save after a death; (3) map edits for the course: close the door just before the save for good, remove adrenaline, extend the bridge faster (shorter wait between the pieces), block or remove the shotgun pit, an 'end of assignment' screen past the room that introduces the 2 imps; (4) of the 297 events: how many are ambience placed in the level, how many ambience triggers on the player, are they unique. Investigation and proposal only, nothing built",
-      "result": "In progress",
+      "action": "User, after the recording: (1) the user did not die in the run, so death and what follows is not captured (remind the user); (2) ideally the game restarts from the save after a death; (3) map edits for the course: close the door just before the save for good, remove adrenaline, extend the bridge faster (shorter wait between the pieces), block or remove the shotgun pit, an 'end of assignment' screen past the room that introduces the 2 imps; (4) of the 297 events: how many are ambience placed in the level, how many ambience triggers on the player, are they unique. Done: base game map and script read locally, design draft in section 8.14; all edits look possible from the mod's own script, no map copy. Events: 297 rows, all unique; 120 from speakers (75 looping, 38 one-shot in the level, 7 at the player). Nothing built or tried in game",
+      "result": "OK",
       "decision": "D-070, D-083",
-      "notes": ""
+      "notes": "Q-34 to Q-37"
     }
   ],
   "decisions": [
@@ -2569,5 +2569,30 @@
       "revisit": "Proceed gate changes"
     }
   ],
-  "questions": []
+  "questions": [
+    {
+      "id": "Q-34",
+      "question": "Course map edits (section 8.14): approve the script way and the five edits? Is func_door_74/75 the right door?",
+      "status": "Open",
+      "answer": ""
+    },
+    {
+      "id": "Q-35",
+      "question": "Shotgun pit: keep the shotgun on the closed floor (recommended) or leave it out?",
+      "status": "Open",
+      "answer": ""
+    },
+    {
+      "id": "Q-36",
+      "question": "End screen: where does it start, own screen with a small engine addition (recommended) or fade to the main menu? After death: Restart button or load at once?",
+      "status": "Open",
+      "answer": ""
+    },
+    {
+      "id": "Q-37",
+      "question": "Events: which speaker events leave the assignment (build/underground_events.csv); remove their speakers from the game (B, recommended) or only leave the list (A)?",
+      "status": "Open",
+      "answer": ""
+    }
+  ]
 }
