@@ -1706,10 +1706,10 @@
       "id": "S-146",
       "date": "2026-12-02",
       "phase": "Assignment",
-      "action": "User asks for a design draft of more game syncs: Switches for footsteps; a State, maybe inside/outside, in Underground; room reverbs to discuss, 3 or 4 definitions spread over the map (maybe). Reading the code and the map first; no feature code before approval",
-      "result": "In progress",
+      "action": "User asks for a design draft of more game syncs: Switches for footsteps; a State, maybe inside/outside, in Underground; room reverbs to discuss, 3 or 4 definitions spread over the map (maybe). Reading the code and the map first; no feature code before approval. Result: design draft in section 8.13, questions Q-28 to Q-30; waiting for the user's choices. First attempts of the map reader failed (node format, backslashes in a heredoc) and were fixed; the finding that floors have no surface type was checked against the raw material definitions",
+      "result": "OK",
       "decision": "",
-      "notes": ""
+      "notes": "Q-28, Q-29, Q-30"
     }
   ],
   "decisions": [
@@ -2443,5 +2443,24 @@
       "revisit": "Proceed gate changes"
     }
   ],
-  "questions": []
+  "questions": [
+    {
+      "id": "Q-28",
+      "question": "Footstep Switch (section 8.13): A (recommended): Switch from an editable table by floor texture, 4 or 5 surfaces. Which surfaces? B: Doom's own surface types (nearly all floors are none)",
+      "status": "Open",
+      "answer": ""
+    },
+    {
+      "id": "Q-29",
+      "question": "Inside/outside State (section 8.13): A (recommended): from the zone table, airlocks inside. B: the game's no-air test",
+      "status": "Open",
+      "answer": ""
+    },
+    {
+      "id": "Q-30",
+      "question": "Room reverbs (section 8.13): 4 zones Small, Medium, Large, Outside (recommended) or other definitions; sends by the emitter's zone (recommended) or by the listener's zone",
+      "status": "Open",
+      "answer": ""
+    }
+  ]
 }
