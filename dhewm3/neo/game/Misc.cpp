@@ -2946,6 +2946,34 @@ void idFuncRadioChatter::Spawn( void ) {
 idFuncRadioChatter::Event_Activate
 ================
 */
+/*
+================
+RadioChatterMuted
+
+True if g_radioChatterMute lists a pattern that matches this radio sound (D-078).
+================
+*/
+static bool RadioChatterMuted( const char *sound ) {
+	const char *list = g_radioChatterMute.GetString();
+	if ( sound == NULL || *sound == '\0' || list == NULL || *list == '\0' ) {
+		return false;
+	}
+	idStr pattern;
+	for ( const char *c = list; ; c++ ) {
+		if ( *c == '\0' || *c == ' ' || *c == ',' || *c == '\t' ) {
+			if ( pattern.Length() > 0 && idStr::Filter( pattern.c_str(), sound, false ) ) {
+				return true;
+			}
+			pattern.Clear();
+			if ( *c == '\0' ) {
+				return false;
+			}
+		} else {
+			pattern += *c;
+		}
+	}
+}
+
 void idFuncRadioChatter::Event_Activate( idEntity *activator ) {
 	idPlayer *player;
 	const char	*sound;
@@ -2958,9 +2986,21 @@ void idFuncRadioChatter::Event_Activate( idEntity *activator ) {
 		player = gameLocal.GetLocalPlayer();
 	}
 
+	sound = spawnArgs.GetString( "snd_radiochatter", "" );
+
+	// g_radioChatterMute (D-078): no sound and no radio icon, but the targets still fire
+	// after the map's time, so chains and scripts carry on
+	if ( g_radioChatterMute.GetString()[0] != '\0' ) {
+		const bool muted = RadioChatterMuted( sound );
+		gameLocal.Printf( "radio chatter %s (%s): %s\n", GetName(), sound, muted ? "muted" : "plays" );
+		if ( muted ) {
+			PostEventSec( &EV_ResetRadioHud, spawnArgs.GetFloat( "time", "5.0" ) + 0.15f, player );
+			return;
+		}
+	}
+
 	player->hud->HandleNamedEvent( "radioChatterUp" );
 
-	sound = spawnArgs.GetString( "snd_radiochatter", "" );
 	if ( sound && *sound ) {
 		shader = declManager->FindSound( sound );
 		player->StartSoundShader( shader, SND_CHANNEL_RADIO, SSF_GLOBAL, false, &length );
@@ -2979,7 +3019,10 @@ idFuncRadioChatter::Event_ResetRadioHud
 */
 void idFuncRadioChatter::Event_ResetRadioHud( idEntity *activator ) {
 	idPlayer *player = ( activator->IsType( idPlayer::Type ) ) ? static_cast<idPlayer *>( activator ) : gameLocal.GetLocalPlayer();
-	player->hud->HandleNamedEvent( "radioChatterDown" );
+	// a muted message never raised the icon; lowering it would hide another message (D-078)
+	if ( !RadioChatterMuted( spawnArgs.GetString( "snd_radiochatter", "" ) ) ) {
+		player->hud->HandleNamedEvent( "radioChatterDown" );
+	}
 	ActivateTargets( activator );
 }
 

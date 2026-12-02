@@ -61,6 +61,7 @@ extern idCVar	g_debugScript;
 extern idCVar	g_debugMover;
 extern idCVar	g_debugTriggers;
 extern idCVar	g_debugCinematic;
+extern idCVar	g_radioChatterMute;
 extern idCVar	g_stopTime;
 extern idCVar	g_armorProtection;
 extern idCVar	g_armorProtectionMP;
