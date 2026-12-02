@@ -104,10 +104,11 @@ Doom 3 soundshaders carry: sound file list, `minDistance`/`maxDistance`, volume/
 | Sound editor tool (`tools/sound/`) | Editor | Replaced by Wwise Authoring | Drop |
 | Save/load of sound state | `WriteToSaveGame` | Re-post Events/RTPCs on load | Ported (D-057, S-099): the Wwise provider writes and reads the OpenAL savegame layout with the playing sounds; on load loops restart from the start, one-shots resume at their position, fades continue. Saves and their sounds load with either backend |
 | Demo recording of sound | `StartWritingDemo` | Drop initially | Drop |
-| Screen shake from loud sounds (`CurrentShakeAmplitudeForPosition`, shader `shakes`) | samples the playing wav data | Wwise meter or RTPC on the game side | Decide later. Phase 3 stub returns 0 (no shake from sound) |
+| Screen shake from loud sounds (`CurrentShakeAmplitudeForPosition`, shader `shakes`) | samples the playing wav data | Level curves of the original samples, measured by the game (section 8.12) | Port (D-075, S-125, in progress): shakes of emitters freed on explosion (projectiles, barrels) still to keep |
 | Sound-reactive GUIs and level meter (`ImageForTime`) | samples the mix | Wwise meter plug-in or drop | Decide later. Phase 3 stub returns an empty image |
 | Radio and PDA HUD icons follow the end of the voice line | timer from the StartSound length | Wwise end-of-event callback, queued to the game thread (small game-code change, D-004) | Later step (D-053). Phase 5 uses the length from the bank metadata |
-| Light flicker with sound (`CurrentAmplitude`) | samples the playing wav | Wwise meter / RTPC or drop | Decide later. Phase 3 stub returns 0 |
+| Light flicker with sound (`CurrentAmplitude`) | samples the playing wav | Level curves of the original samples, measured by the game (section 8.12) | Ported (D-074, D-075, S-125) |
+| **Light level after loading a save, for a sound whose Wwise event is missing** | OpenAL saves every playing channel | Save the level sounds (section 8.12) instead of only the sounds Wwise plays | **Open, important to come back to (user, 2026-12-02).** The savegame only holds sounds Wwise plays, so a sound with no event in the student's project is not saved and its light goes dark after a load. Breaks the rule that the visuals do not depend on the Wwise project (D-074) |
 | Menu music and GUI sounds (`PlayShaderDirectly`) | OpenAL | Wwise events | Port (with the event mapping). Phase 3 logs only |
 | Mute and pause (`SetMute`, world `Pause`) | OpenAL mix | Master bus volume / Wwise pause | Port. Phase 3 keeps the state only |
 | Sounds of a world that is not playing (game world under the menu) | not mixed | One listener; the game world is paused under the menu | Proposed in §8.5 (P-05.4) |
