@@ -1899,6 +1899,15 @@
       "result": "OK",
       "decision": "D-088",
       "notes": "Q-38"
+    },
+    {
+      "id": "S-168",
+      "date": "2026-12-03",
+      "phase": "Assignment",
+      "action": "User: where does the sound of the imp scare at the door before the bridge come from? Not from speakers: the animations of underground_impcrawl_door_3 and monster_demon_imp_crawl_armdoor_2 post snd_tear1 to 4 and snd_sight to sight4 of their definitions (def/map_underground.def, def/monster_demon_imp.def), started by trigger_once_8. The recording holds all 8 events, from 189.30 to 195.17 s, and Play_mcu_random_scream01 (speaker_287) after it. speaker_244 and speaker_245 in the trigger chain do not exist in the map of id. Save of 00:42 checked: 21 own names on 22 speakers, none in use by id, valid characters. Committed locally on course. Not merged, not run in game",
+      "result": "OK",
+      "decision": "D-088",
+      "notes": "Q-38"
     }
   ],
   "decisions": [
