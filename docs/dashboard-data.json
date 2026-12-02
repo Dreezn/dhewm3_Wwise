@@ -1854,6 +1854,15 @@
       "result": "OK",
       "decision": "D-088",
       "notes": "Q-38"
+    },
+    {
+      "id": "S-163",
+      "date": "2026-12-03",
+      "phase": "Assignment",
+      "action": "User: the S-162 way does not work, the s_shader property in DarkRadiant expects a defined shader, and the chooser does not list every shader id used (speaker_22). Checked: 222 of the 303 speakers name a sample file without definition (the engine makes the shader itself), 81 a defined shader; the chooser is the property editor of s_shader. DarkRadiant user guide and source: the two text boxes of the Entity Inspector take any key and any value, and the source applies them to the selection. Not tried in the installed 3.9.0. Proposal revised (section 8.14): an own key course_event on the speaker, s_shader stays as it is. Nothing built",
+      "result": "OK",
+      "decision": "D-088",
+      "notes": "Q-38"
     }
   ],
   "decisions": [
@@ -2668,7 +2677,7 @@
     },
     {
       "id": "Q-38",
-      "question": "Own sound names (section 8.14): approve that a new s_shader name typed in DarkRadiant gets a generated definition based on the shader id had there, so it becomes the event Play_name?",
+      "question": "Own sound names (section 8.14): approve that a free name in an own key course_event on a speaker (S-163) replaces s_shader in the merged map and gets a generated definition based on the original, so it becomes the event Play_name?",
       "status": "Open",
       "answer": ""
     }
