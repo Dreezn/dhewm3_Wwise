@@ -1809,6 +1809,15 @@
       "result": "OK",
       "decision": "D-087",
       "notes": "Q-34"
+    },
+    {
+      "id": "S-158",
+      "date": "2026-12-02",
+      "phase": "Assignment",
+      "action": "User: delete the online course branch; and wants to remove the emitters by hand in the level editor, is that possible, can the sounds be authored there? Deleting the branch on GitHub only; checking the editors in the code",
+      "result": "In progress",
+      "decision": "D-087",
+      "notes": ""
     }
   ],
   "decisions": [
