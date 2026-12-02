@@ -1683,6 +1683,15 @@
       "result": "OK",
       "decision": "",
       "notes": "Q-27; IT exception or signing; licences before sharing"
+    },
+    {
+      "id": "S-144",
+      "date": "2026-12-02",
+      "phase": "Assignment",
+      "action": "User answers Q-27: the default Wwise effects must work, including Silence (D-081). Linking the standard plug-ins",
+      "result": "In progress",
+      "decision": "D-081",
+      "notes": ""
     }
   ],
   "decisions": [
@@ -1910,6 +1919,15 @@
       "reason": "Helps squeamish students and keeps the game code clean; new sounds give students events to design (S-139 to S-141)",
       "status": "Accepted (user: yes, build it)",
       "revisit": "In game test: light follows the view, toggles, survives save and load, off in cutscenes, both engines"
+    },
+    {
+      "id": "D-081",
+      "date": "2026-12-02",
+      "category": "Wwise integration",
+      "decision": "The game links and registers the standard plug-ins that come with the Wwise SDK (effects, sources including Silence, Opus decoder), not only Vorbis. No game behaviour changes",
+      "reason": "Students need effects (three room-size reverbs, EQ, Silence); a plug-in works in game only when the game links it (Q-27)",
+      "status": "Accepted (user)",
+      "revisit": "A plug-in a student needs is missing"
     },
     {
       "id": "D-001",
@@ -2398,12 +2416,5 @@
       "revisit": "Proceed gate changes"
     }
   ],
-  "questions": [
-    {
-      "id": "Q-27",
-      "question": "The game exe links no Wwise plug-ins except the Vorbis decoder, so a student's reverb, EQ, compressor, silence or Opus does not work in game (S-143). A (recommended): link the standard plug-ins that come with the SDK (about 20 libraries in CMakeLists.txt, their factory headers in snd_wwise_sdk.cpp; no game behaviour changes, larger exe). B: only RoomVerb, for the aux reverbs. C: none, students work without effects",
-      "status": "Open",
-      "answer": ""
-    }
-  ]
+  "questions": []
 }
