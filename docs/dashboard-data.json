@@ -1701,6 +1701,15 @@
       "result": "OK",
       "decision": "D-082",
       "notes": ""
+    },
+    {
+      "id": "S-146",
+      "date": "2026-12-02",
+      "phase": "Assignment",
+      "action": "User asks for a design draft of more game syncs: Switches for footsteps; a State, maybe inside/outside, in Underground; room reverbs to discuss, 3 or 4 definitions spread over the map (maybe). Reading the code and the map first; no feature code before approval",
+      "result": "In progress",
+      "decision": "",
+      "notes": ""
     }
   ],
   "decisions": [
