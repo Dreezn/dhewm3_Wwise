@@ -1620,6 +1620,15 @@
       "result": "OK",
       "decision": "",
       "notes": "Design proposal waits for the user's approval"
+    },
+    {
+      "id": "S-137",
+      "date": "2026-12-02",
+      "phase": "Assignment",
+      "action": "User wants an exception to fix 1 for radio calls (students free to be creative with them). Results: only func_radiochatter (game/Misc.cpp, d3xp/Misc.cpp) plays on SND_CHANNEL_RADIO (channel 11 of gameSoundChannel_t), no base game script, def or map uses it; it times the radio icon and its chain from the returned length. Proposal: on channel 11 the Wwise provider keeps returning the student's event length (DurationMax), falling back to the original sample length when the event has none (looping, missing, no .json), so a chain never fires at once; every other channel gets the original length. OpenAL unchanged",
+      "result": "OK",
+      "decision": "",
+      "notes": "Waits for the user's approval"
     }
   ],
   "decisions": [
