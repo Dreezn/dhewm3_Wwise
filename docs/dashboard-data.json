@@ -1773,6 +1773,15 @@
       "result": "In progress",
       "decision": "D-086",
       "notes": ""
+    },
+    {
+      "id": "S-154",
+      "date": "2026-12-02",
+      "phase": "Assignment",
+      "action": "User: the mounted flashlight does not toggle in the recording run (course exe, +map). Cause: no key was bound; only the student launcher binds L, the recording shortcut does not. After 'bind l _button5' in the console the user reports that it works; the binding is in My Games/dhewm3/flashlight/dhewm.cfg. The user's report, not tested by Claude",
+      "result": "OK",
+      "decision": "D-080",
+      "notes": ""
     }
   ],
   "decisions": [
