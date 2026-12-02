@@ -1728,6 +1728,15 @@
       "result": "In progress",
       "decision": "D-083, D-084",
       "notes": ""
+    },
+    {
+      "id": "S-149",
+      "date": "2026-12-02",
+      "phase": "Assignment",
+      "action": "Bug found while starting S-148: with Wwise, no Init.bnk and a map, the game crashes in the NVIDIA driver (nvoglv64.dll), in `main` too, so also in the student zip of S-145 (its one no-banks run in S-145 passed by luck). Runs: crash 5 of 6 with no banks + wwise + map; no crash with openal, in the menu, with a bank set holding an Init.bnk, or with all banks. Suspected cause, from the code: Wwise reports warnings on the sound thread, WwiseLog prints them, and Printf redraws the screen during a level load (com_refreshOnPrint), so OpenGL is called from the wrong thread. Fix on main: messages from other threads wait for the main thread",
+      "result": "In progress",
+      "decision": "D-082",
+      "notes": "S-148 waits"
     }
   ],
   "decisions": [
