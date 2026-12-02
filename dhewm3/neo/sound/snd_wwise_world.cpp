@@ -200,6 +200,7 @@ Stores the camera position; the Wwise listener follows the playing world only.
 ================
 */
 void idSoundWorldWwise::PlaceListener( const idVec3 &origin, const idMat3 &axis, const int listenerId, const int gameTime, const idStr& areaName ) {
+	soundSystemWwise.FlushLog();
 	if ( paused ) {
 		return;
 	}

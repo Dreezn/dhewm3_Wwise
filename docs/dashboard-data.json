@@ -1733,10 +1733,10 @@
       "id": "S-149",
       "date": "2026-12-02",
       "phase": "Assignment",
-      "action": "Bug found while starting S-148: with Wwise, no Init.bnk and a map, the game crashes in the NVIDIA driver (nvoglv64.dll), in `main` too, so also in the student zip of S-145 (its one no-banks run in S-145 passed by luck). Runs: crash 5 of 6 with no banks + wwise + map; no crash with openal, in the menu, with a bank set holding an Init.bnk, or with all banks. Suspected cause, from the code: Wwise reports warnings on the sound thread, WwiseLog prints them, and Printf redraws the screen during a level load (com_refreshOnPrint), so OpenGL is called from the wrong thread. Fix on main: messages from other threads wait for the main thread",
-      "result": "In progress",
+      "action": "Bug found while starting S-148: with Wwise, no Init.bnk and a map, the game crashes in the NVIDIA driver (nvoglv64.dll), in `main` too, so also in the student zip of S-145 (its one no-banks run in S-145 passed by luck). Runs: crash 5 of 6 with no banks + wwise + map; no crash with openal, in the menu, with a bank set holding an Init.bnk, or with all banks. Suspected cause, from the code: Wwise reports warnings on the sound thread, WwiseLog prints them, and Printf redraws the screen during a level load (com_refreshOnPrint), so OpenGL is called from the wrong thread. Fix on main: messages from other threads wait for the main thread. Built: WwiseLog queues messages from other threads in plain buffers (64, the rest counted; wwise_monitor.txt has all), FlushLog prints them on the main thread from PlaceListener, so in the menu they wait until a map runs. p80 failed (mutex included after id's printf macros; its test runs used p79: 6 crashes in 7 no-banks runs), p81 OK: 11 of 11 no-banks runs in mc_underground without a crash, provider wwise, the warnings in the console; with all banks OK. No stack trace was taken: the cause is inferred from the code and from the fix working. Student zip rebuilt with p81",
+      "result": "OK",
       "decision": "D-082",
-      "notes": "S-148 waits"
+      "notes": "Replace the zip of S-145"
     }
   ],
   "decisions": [

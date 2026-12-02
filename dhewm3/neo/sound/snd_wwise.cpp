@@ -9,6 +9,8 @@ and registers the Wwise debug console commands. See snd_wwise.h.
 ===========================================================================
 */
 
+#include <mutex>		// before the id headers: they redefine snprintf
+
 #include "sys/platform.h"
 #include "sys/sys_public.h"
 #include "framework/Common.h"
@@ -491,12 +493,63 @@ static void Wwise_PlayDirect_f( const idCmdArgs &args ) {
 	world->PlayShaderDirectly( args.Argv( 1 ), args.Argc() > 2 ? atoi( args.Argv( 2 ) ) : -1 );
 }
 
-// Wwise engine messages go through dhewm3's normal console and warning flow.
-static void WwiseLog( const char * text, bool isError ) {
+// Wwise engine messages go through dhewm3's normal console and warning flow. Wwise also calls this from
+// the sound tick and its own threads. Printing can redraw the screen (a level load does), and OpenGL
+// works on the main thread only, so messages from other threads wait for FlushLog (S-149). Plain
+// buffers: idStr and idList allocate from pools that are not thread-safe.
+static const int	LOG_WAITING_MAX = 64;
+static std::mutex	logLock;
+static char			logText[ LOG_WAITING_MAX ][ 512 ];
+static bool			logIsError[ LOG_WAITING_MAX ];
+static int			logCount = 0;
+static int			logDropped = 0;
+
+static void PrintWwiseLog( const char * text, bool isError ) {
 	if ( isError ) {
 		common->Warning( "Wwise: %s", text );
 	} else {
 		common->Printf( "Wwise: %s\n", text );
+	}
+}
+
+static void WwiseLog( const char * text, bool isError ) {
+	if ( Sys_IsMainThread() ) {
+		PrintWwiseLog( text, isError );
+		return;
+	}
+	std::lock_guard<std::mutex> lock( logLock );
+	if ( logCount >= LOG_WAITING_MAX ) {
+		logDropped++;		// wwise_monitor.txt has them all
+		return;
+	}
+	idStr::Copynz( logText[ logCount ], text, sizeof( logText[0] ) );
+	logIsError[ logCount ] = isError;
+	logCount++;
+}
+
+// Main thread: prints the messages that came from other threads.
+void idSoundSystemWwise::FlushLog( void ) {
+	static char text[ LOG_WAITING_MAX ][ 512 ];
+	static bool isError[ LOG_WAITING_MAX ];
+	int count, dropped;
+	{
+		// copied out first: printing must not hold the lock the sound thread waits for
+		std::lock_guard<std::mutex> lock( logLock );
+		count = logCount;
+		dropped = logDropped;
+		if ( count == 0 ) {
+			return;
+		}
+		memcpy( text, logText, sizeof( logText[0] ) * count );
+		memcpy( isError, logIsError, sizeof( logIsError[0] ) * count );
+		logCount = 0;
+		logDropped = 0;
+	}
+	for ( int i = 0; i < count; i++ ) {
+		PrintWwiseLog( text[i], isError[i] );
+	}
+	if ( dropped > 0 ) {
+		common->Printf( "Wwise: %d more message(s), see wwise_monitor.txt\n", dropped );
 	}
 }
 

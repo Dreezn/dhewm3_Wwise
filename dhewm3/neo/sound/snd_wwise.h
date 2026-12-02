@@ -496,6 +496,8 @@ public:
 	const char *			CurrentMap( void ) const { return currentMap.c_str(); }
 	// Binds F11 to wwise_scene once, in game, if F11 is unbound (D-070).
 	void					BindSceneKey( void );
+	// Main thread: prints the Wwise messages that came from other threads (S-149).
+	void					FlushLog( void );
 	// s_volume_dB as RTPC_MasterVolume when it changed (D-069); the current value in dB.
 	void					ApplyMasterVolume( void );
 	float					MasterVolume( void ) const;
