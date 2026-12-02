@@ -1881,6 +1881,15 @@
       "result": "OK",
       "decision": "D-088",
       "notes": "Q-38"
+    },
+    {
+      "id": "S-166",
+      "date": "2026-12-03",
+      "phase": "Assignment",
+      "action": "User: the s_shader text can be changed in DarkRadiant after all, and they will name the sounds there. Back to the S-162 way; the name list (S-165) is not needed. Save of 00:15 checked: no changed s_shader in it yet; speaker_298 and trigger_relay_261 removed. merge takes changed s_shader names over already; writing the definitions is not built",
+      "result": "OK",
+      "decision": "D-088",
+      "notes": "Q-38"
     }
   ],
   "decisions": [
@@ -2695,7 +2704,7 @@
     },
     {
       "id": "Q-38",
-      "question": "Own sound names (section 8.14): approve that a name in the list level/speaker_names.csv (S-165) replaces s_shader in the merged map and gets a generated definition based on the original, so it becomes the event Play_name?",
+      "question": "Own sound names (section 8.14): the user types them in s_shader in DarkRadiant (S-166). Approve that merge writes a definition for every name id does not define, based on the shader id had on that speaker?",
       "status": "Open",
       "answer": ""
     }
