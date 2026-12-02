@@ -1692,6 +1692,15 @@
       "result": "In progress",
       "decision": "D-081",
       "notes": ""
+    },
+    {
+      "id": "S-145",
+      "date": "2026-12-02",
+      "phase": "Assignment",
+      "action": "User feedback on the package: (1) it seemed to hold only readme and bat files, no build; (2) no auto-defined SoundBanks in this course, do not mention them; (3) do not mention looping; (4) do not mention naming; (5) of the RTPCs only Master Volume; (6) no banks loaded must mean no sound (D-082). Found for (1): the zip and its unpacked copy in build/student_package do hold dhewm3.exe and the DLLs; tools/student_package holds only the source texts, probably the folder that was opened (not confirmed). Also found: the folder Documents/My Games/dhewm3 was missing at the 20:11 test run; the original content (41 save files) is in My Games/dhewm3_, so renamed, not by a recorded step of ours; the run made a new dhewm3 folder. The S-144 effects test of 20:11 gave no result: its cfg could not be written there",
+      "result": "In progress",
+      "decision": "D-082",
+      "notes": ""
     }
   ],
   "decisions": [
@@ -1928,6 +1937,15 @@
       "reason": "Students need effects (three room-size reverbs, EQ, Silence); a plug-in works in game only when the game links it (Q-27)",
       "status": "Accepted (user)",
       "revisit": "A plug-in a student needs is missing"
+    },
+    {
+      "id": "D-082",
+      "date": "2026-12-02",
+      "category": "Assignment",
+      "decision": "With Wwise chosen and no banks loaded, the game makes no sound (it does not fall back to the original sounds). The course uses user-defined SoundBanks only; the student readme leaves out auto-defined banks, looping and event naming, and names only RTPC_MasterVolume as Game Parameter",
+      "reason": "Students start from an empty project: silence is the correct start, the rest is theirs to find out or is in the event list",
+      "status": "Accepted (user)",
+      "revisit": "The course changes"
     },
     {
       "id": "D-001",
