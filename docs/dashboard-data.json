@@ -1872,6 +1872,15 @@
       "result": "OK",
       "decision": "D-088",
       "notes": ""
+    },
+    {
+      "id": "S-165",
+      "date": "2026-12-03",
+      "phase": "Assignment",
+      "action": "User: DarkRadiant does not let them add own properties, so the course_event key (S-163) is out in practice; the user suggests a document with all speakers and their new event names. Made level/speaker_names.csv in the course copy (local only): the 263 speakers (196 events) of the save of 00:12, with an empty new_event_name column. merge does not read it yet",
+      "result": "OK",
+      "decision": "D-088",
+      "notes": "Q-38"
     }
   ],
   "decisions": [
@@ -2686,7 +2695,7 @@
     },
     {
       "id": "Q-38",
-      "question": "Own sound names (section 8.14): approve that a free name in an own key course_event on a speaker (S-163) replaces s_shader in the merged map and gets a generated definition based on the original, so it becomes the event Play_name?",
+      "question": "Own sound names (section 8.14): approve that a name in the list level/speaker_names.csv (S-165) replaces s_shader in the merged map and gets a generated definition based on the original, so it becomes the event Play_name?",
       "status": "Open",
       "answer": ""
     }
