@@ -603,7 +603,7 @@ No switches and no triggers exist yet. Wwise's built-in parameters (distance, az
 
 **Also possible, not in this draft.** A State for the story (before and after the invasion in Underground). The event that would trigger it has not been looked up.
 
-### 8.14 Course version of Underground: map edits, restart after death, end screen (DRAFT, not approved; Q-34 to Q-38)
+### 8.14 Course version of Underground: map edits, restart after death, end screen (DRAFT, not approved; Q-34 to Q-39)
 
 Source: the map and script of the base game read locally (S-156), the user's recording (S-155). Nothing is built or tried in game.
 
@@ -644,6 +644,8 @@ The 120 speaker events are the first candidates to filter. Full list with an emp
 **Own sound names by list (S-165, dropped in S-166: the user can type in s_shader after all).** The user fills the column `new_event_name` in `level/speaker_names.csv` of the course copy. For every speaker with a name, `merge` puts it in `s_shader` of the merged map and writes the definition as described below. `Play_` in front is optional. An empty cell keeps id's name. `merge` reports names with other characters than letters, digits and underscores, rows of speakers that no longer exist, and speakers missing from the list.
 
 **Own sound names by an own key (S-163, dropped: the user cannot add the key in DarkRadiant).** The user adds a key `course_event` with a free name (for example `ug_steam_pipe_leak`) to a speaker, typed in the two text boxes of the Entity Inspector. `s_shader` is not touched, so the original stays readable in the editor. `merge` puts the name in `s_shader` of the merged map, leaves `course_event` out, and writes the definition as described below. No engine change, no list to make beforehand. A speaker without the key keeps id's name.
+
+**One sound for a timed sequence (S-169, proposed, Q-39).** A placed speaker, started by the trigger of the sequence, plays one event. The sounds in the animations are silenced on the entities: `none` in a `snd_` key, written as an empty value by `merge`. First use: the imp at the door before the bridge (`trigger_once_8`). Original times after the trigger, from the frame numbers at 24 frames per second: tears 0.38, 1.13, 1.58 and 2.42 s; imp 2.38, 3.13, 4.58 and 5.33 s.
 
 **Own sound names typed in s_shader (S-162; chosen by the user in S-166; the generated definitions are open, Q-38).** The user types a clear new name in `s_shader` of a speaker in DarkRadiant (letters, digits, underscores; for example `ug_steam_pipe_leak`). The event is `Play_ug_steam_pipe_leak`. Speakers with the same name share one event.
 - *Merge writes the definition.* For every `s_shader` name that id does not define, `merge` writes a sound shader with that name in a .sndshd file of the mod, with the content of the shader id's map has on that speaker. It names id's sample and copies no audio. So the original length, distances, looping and the level for lights and shakes stay. Two speakers with different originals and one new name: the first is used, and merge reports it.
@@ -708,6 +710,7 @@ This table is the source of truth for the dashboard's open-questions list. Answe
 | Q-36 | End screen: where does it start, own screen with a small engine addition (recommended) or fade to the main menu? After death: Restart button or load at once? | Open | |
 | Q-37 | Events: which speaker events leave the assignment (build/underground_events.csv); remove their speakers from the game (B, recommended) or only leave the list (A)? | Open | |
 | Q-38 | Own sound names (section 8.14): the user types them in s_shader in DarkRadiant (S-166). Approve that merge writes a definition for every name id does not define, based on the shader id had on that speaker? | Open | |
+| Q-39 | Timed sequences as one sound (S-169): approve that merge turns the word none in a snd_ key of an entity into an empty value, so one placed speaker can replace the sounds in an animation? | Open | |
 
 ## 12. Progress log
 
@@ -931,6 +934,7 @@ This is the banner on the dashboard. Update it whenever the next step changes.
 | S-166 | 2026-12-03 | Assignment | User: the s_shader text can be changed in DarkRadiant after all, and they will name the sounds there. Back to the S-162 way; the name list (S-165) is not needed. Save of 00:15 checked: no changed s_shader in it yet; speaker_298 and trigger_relay_261 removed. merge takes changed s_shader names over already; writing the definitions is not built | OK | D-088 | Q-38 |
 | S-167 | 2026-12-03 | Assignment | User: how do the changes to the first room (after the invasion door) read? Save of 00:30 checked: 8 speakers have an own name in s_shader (83, 84, 85, 86, 90, 91, 343, 344), all seen by merge, none in use by id. Left with the old name near the room: speaker_8, speaker_105. speaker_344 is a one-shot at the player with a name that reads as ambience. The door trigger trigger_once_120 starts 343 and 344; its explosion speaker_340 is deleted. Committed locally on course. Not merged, not run in game | OK | D-088 | Q-38 |
 | S-168 | 2026-12-03 | Assignment | User: where does the sound of the imp scare at the door before the bridge come from? Not from speakers: the animations of underground_impcrawl_door_3 and monster_demon_imp_crawl_armdoor_2 post snd_tear1 to 4 and snd_sight to sight4 of their definitions (def/map_underground.def, def/monster_demon_imp.def), started by trigger_once_8. The recording holds all 8 events, from 189.30 to 195.17 s, and Play_mcu_random_scream01 (speaker_287) after it. speaker_244 and speaker_245 in the trigger chain do not exist in the map of id. Save of 00:42 checked: 21 own names on 22 speakers, none in use by id, valid characters. Committed locally on course. Not merged, not run in game | OK | D-088 | Q-38 |
+| S-169 | 2026-12-03 | Assignment | User: first wanted the imp door scare removed, then: keep it, with one emitter for the whole timed sequence instead of 8 events, in the animation or placed. Tried in a scratch mod, both versions run in game: a new speaker at the door as target5 of trigger_once_8, and empty values for snd_tear1 to 4 (door) and snd_sight to sight4 (arm). Result: one Play_imp_door_scare at the start instead of the 8 events, the animations reach the same sound frames, the scream (speaker_287) stays. Side effect: 8 console warnings (Framecommand could not find sound). DarkRadiant drops empty values, so merge must write them: proposed that the word none in a snd_ key becomes an empty value (Q-39). A first run quit too early to show the arm and was repeated. Working copy and real mod not changed | OK | D-088 | Q-39 |
 
 **Next step:** see N-01 in §12.0.
 
