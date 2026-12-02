@@ -1557,6 +1557,15 @@
       "result": "OK",
       "decision": "D-078",
       "notes": "User check: play the post-invasion part with +set g_radioChatterMute \"rchat_*\""
+    },
+    {
+      "id": "S-130",
+      "date": "2026-12-02",
+      "phase": "Phase 6",
+      "action": "User reports two issues after S-129, playing on from the Underground_AfterCutscene save without the filter: (1) the game runs faster than normal; (2) reaching the door to the outside starts many overlapping radio messages. Investigating",
+      "result": "In progress",
+      "decision": "",
+      "notes": ""
     }
   ],
   "decisions": [
