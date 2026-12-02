@@ -1805,10 +1805,10 @@
       "id": "S-157",
       "date": "2026-12-02",
       "phase": "Assignment",
-      "action": "User: considers removing ambience and one-shot emitters, so would a level copy be better suited together with the other changes? Licensing is no issue for the user (students own the Steam version); course need not be online, local git is enough (D-087). Checking in the engine code what a map copy needs",
-      "result": "In progress",
+      "action": "User: considers removing ambience and one-shot emitters, so would a level copy be better suited together with the other changes? Licensing is no issue for the user (students own the Steam version); course need not be online, local git is enough (D-087). Result (code read, nothing built): yes, a level copy is better; section 8.14 revised. Entities without brushes (all 303 speakers) can be deleted without recompiling; brush entities are changed by their keys only. The online branch course is still there",
+      "result": "OK",
       "decision": "D-087",
-      "notes": ""
+      "notes": "Q-34"
     }
   ],
   "decisions": [
@@ -2590,7 +2590,7 @@
   "questions": [
     {
       "id": "Q-34",
-      "question": "Course map edits (section 8.14): approve the script way and the five edits? Is func_door_74/75 the right door?",
+      "question": "Course map edits (section 8.14): approve the level copy built from an edit list (S-157) and the five edits? Is func_door_74/75 the right door?",
       "status": "Open",
       "answer": ""
     },
