@@ -48,6 +48,8 @@ static const char *RTPC_SPATIALIZATION = "RTPC_Spatialization";
 static const char *RTPC_SLOWMO = "RTPC_Slowmo";
 // Restored loops seek to ( elapsed ms mod LOOP_PHASE_MS ) / LOOP_PHASE_MS of their source (S-121).
 static const int LOOP_PHASE_MS = 1000;
+// SND_CHANNEL_RADIO of game/Game_local.h (gameSoundChannel_t): only func_radiochatter plays on it (D-079).
+static const int RADIO_CHANNEL = 11;
 
 // Marks the emitter as in use again (by AllocSoundEmitter or a savegame).
 void idSoundEmitterWwise::Revive( void ) {
@@ -55,6 +57,7 @@ void idSoundEmitterWwise::Revive( void ) {
 	listenerId = 0;
 	memset( &parms, 0, sizeof( parms ) );
 	playing.Clear();
+	freedPlaying.Clear();
 	levelSounds.Clear();
 	ampMsec = -1;
 	WwiseSDK::SetScalingFactor( gameObjectID, 1.0f );
@@ -73,9 +76,17 @@ an immediate free stops them. Either way the emitter can be reused at once.
 ================
 */
 void idSoundEmitterWwise::Free( bool immediate ) {
+	freedPlaying.Clear();
 	if ( immediate ) {
 		StopSound( SCHANNEL_ANY );
 	} else {
+		// the sounds on this game object would move with it, and a new owner's StopSound would
+		// end them: the emitter waits until they end (StillSounding, D-079)
+		for ( int i = 0; i < playing.Num(); i++ ) {
+			if ( playing[i].objectID == gameObjectID ) {
+				freedPlaying.Append( playing[i] );
+			}
+		}
 		// The sounds play on; the world keeps their IDs so a world pause still reaches them.
 		for ( int i = 0; i < playing.Num(); i++ ) {
 			world->AdoptPlaying( playing[i].playingID );
@@ -96,6 +107,17 @@ void idSoundEmitterWwise::Free( bool immediate ) {
 	levelSounds.Clear();
 	ampMsec = -1;
 	alive = false;
+}
+
+bool idSoundEmitterWwise::StillSounding( void ) {
+	if ( freedPlaying.Num() == 0 ) {
+		return false;
+	}
+	// PrunePlaying works on playing, which is empty while the emitter is freed
+	playing.Swap( freedPlaying );
+	PrunePlaying();
+	playing.Swap( freedPlaying );
+	return freedPlaying.Num() > 0;
 }
 
 void idSoundEmitterWwise::PauseAll( bool pause ) {
@@ -206,7 +228,18 @@ int idSoundEmitterWwise::PostShader( const idSoundShader *shader, const s_channe
 	}
 	// Loads the event's bank if the level did not (first use, D-064); false: no bank holds it.
 	const bool haveEvent = soundSystemWwise.EnsureEventLoaded( eventName.c_str() );
-	const int length = soundSystemWwise.EventLengthMs( eventName.c_str() );
+	// The length the game gets back (D-079): OpenAL's, the original first sample, so chains and
+	// script waits keep the original timing whatever the Wwise project holds. Radio messages
+	// (func_radiochatter) take the event's own length, so students can make them longer or
+	// shorter; without one (looping, missing, no .json) the original keeps a chain from firing at once.
+	const int eventLength = soundSystemWwise.EventLengthMs( eventName.c_str() );
+	const int originalLength = soundSystemWwise.OriginalLengthMs( shader, diversity );
+	int length;
+	if ( (int)channel == RADIO_CHANNEL ) {
+		length = eventLength > 0 ? eventLength : Max( originalLength, 0 );
+	} else {
+		length = originalLength >= 0 ? originalLength : eventLength;
+	}
 
 	// The listener's own emitter (the player): OpenAL plays these without spatialization.
 	const bool listenersOwn = ( listenerId == world->ListenerId() );

@@ -170,6 +170,9 @@ public:
 
 	// used by idSoundWorldWwise
 	bool					IsAlive( void ) const { return alive; }
+	// A freed emitter whose sounds on its own game object still play (D-079): not handed out again
+	// until they end, as OpenAL keeps a freed emitter (REMOVE_STATUS_WAITSAMPLEFINISHED).
+	bool					StillSounding( void );
 	void					Revive( void );
 	unsigned long long		GameObjectID( void ) const { return gameObjectID; }
 	const idVec3 &			Origin( void ) const { return origin; }
@@ -269,6 +272,7 @@ private:
 	int						listenerId;
 	soundShaderParms_t		parms;
 	mutable idList<playingSound_t> playing;	// the channel contract of sound.h (StopSound, CurrentlyPlaying)
+	idList<playingSound_t>	freedPlaying;		// after a non-immediate Free: the sounds on this object still to end
 };
 
 /*
@@ -505,9 +509,16 @@ public:
 	// The lead-in and loop sample names of a shader, from its decl text (Wwise mode has no sample cache).
 	void					ShaderSampleNames( const idSoundShader *shader, idStrList &leadins, idStrList &entries ) const;
 	void					PrintLevelStats( void ) const;
+	// What OpenAL's StartSound returns for a shader (D-079): the length in ms of the first sample it
+	// plays (the lead-in, or the entry chosen from the diversity), read from the file header. -1: unknown.
+	int						OriginalLengthMs( const idSoundShader *shader, float diversity );
+	// One sample's length as OpenAL counts it (cached; -1: the file could not be read).
+	int						SampleLengthMs( const char *sampleName );
 private:
 	idHashTable<levelCurve_t *> levelCurves;	// lower-case sample name; NULL: could not be read
 	int						levelCurveMs;		// time spent reading samples for curves
+	idHashTable<int>		sampleLengths;		// lower-case sample name -> SampleLengthMs
+	idHashTable< idList<int> > shaderLengths;	// lower-case shader name -> first-sample length per entry
 public:
 private:
 };

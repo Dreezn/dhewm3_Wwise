@@ -658,6 +658,8 @@ void idSoundSystemWwise::Shutdown( void ) {
 		delete *levelCurves.GetIndex( i );
 	}
 	levelCurves.Clear();
+	sampleLengths.Clear();
+	shaderLengths.Clear();
 	common->Printf( "Wwise engine stopped\n" );
 }
 
@@ -769,6 +771,68 @@ const idSoundSystemWwise::levelCurve_t *idSoundSystemWwise::LevelCurve( const ch
 	levelCurveMs += Sys_Milliseconds() - start;
 	levelCurves.Set( key.c_str(), curve );
 	return curve;
+}
+
+/*
+================
+idSoundSystemWwise::SampleLengthMs
+
+OpenAL's count (idSoundEmitterLocal::StartSound, idSoundSample::LengthIn44kHzSamples): the
+interleaved samples, 11 and 22 kHz expanded to 44.1 kHz, halved for stereo, then
+length *= 1000 / 44100. Only the header is read (an .ogg's length comes from its last page).
+================
+*/
+int idSoundSystemWwise::SampleLengthMs( const char *sampleName ) {
+	idStr key = sampleName;
+	key.BackSlashesToSlashes();
+	key.ToLower();
+	int *found = NULL;
+	if ( sampleLengths.Get( key.c_str(), &found ) ) {
+		return *found;
+	}
+	int ms = -1;
+	idWaveFile file;
+	waveformatex_t info;
+	if ( file.Open( key.c_str(), &info ) == 0 ) {
+		const int factor = info.nSamplesPerSec == 11025 ? 4 : ( info.nSamplesPerSec == 22050 ? 2 : 1 );
+		int length = file.GetOutputSize() * factor;
+		if ( info.nChannels == 2 ) {
+			length /= 2;
+		}
+		length *= 1000 / 44100.0f;
+		ms = length;
+	}
+	sampleLengths.Set( key.c_str(), ms );
+	return ms;
+}
+
+int idSoundSystemWwise::OriginalLengthMs( const idSoundShader *shader, float diversity ) {
+	if ( shader == NULL ) {
+		return -1;
+	}
+	// per shader: the length of what plays first for each entry (cached, sounds start often)
+	idStr key = shader->GetName();
+	key.ToLower();
+	idList<int> *lengths = NULL;
+	if ( !shaderLengths.Get( key.c_str(), &lengths ) ) {
+		idList<int> list;
+		idStrList leadins, entries;
+		ShaderSampleNames( shader, leadins, entries );
+		for ( int i = 0; i < entries.Num(); i++ ) {
+			list.Append( SampleLengthMs( i < leadins.Num() && leadins[i].Length() ? leadins[i].c_str() : entries[i].c_str() ) );
+		}
+		shaderLengths.Set( key.c_str(), list );
+		shaderLengths.Get( key.c_str(), &lengths );
+	}
+	if ( lengths == NULL || lengths->Num() == 0 ) {
+		return -1;
+	}
+	// the choice of idSoundEmitterLocal::StartSound (and of the level sounds, LevelSpan)
+	int choice = (int)( diversity * lengths->Num() );
+	if ( choice < 0 || choice >= lengths->Num() ) {
+		choice = 0;
+	}
+	return (*lengths)[choice];
 }
 
 // The decl text holds the sample names even when the shader has no sample cache (Wwise mode):

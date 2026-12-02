@@ -149,7 +149,8 @@ void idSoundWorldWwise::StopAllSounds( void ) {
 
 idSoundEmitter * idSoundWorldWwise::AllocSoundEmitter( void ) {
 	for ( int i = 1; i < emitters.Num(); i++ ) {
-		if ( !emitters[i]->IsAlive() ) {
+		// a freed emitter whose sounds still play waits, as in OpenAL (D-079)
+		if ( !emitters[i]->IsAlive() && !emitters[i]->StillSounding() ) {
 			emitters[i]->Revive();
 			return emitters[i];
 		}

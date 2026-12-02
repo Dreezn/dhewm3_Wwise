@@ -16,6 +16,7 @@ dhewm3 sound system service locator. See snd_locator.h.
 #endif
 #include "sound/snd_locator.h"
 #include "framework/CmdSystem.h"
+#include "framework/DeclManager.h"
 #include "framework/KeyInput.h"
 #include "framework/Session_local.h"	// sessLocal.SaveGame: reports whether the save worked
 #include "sys/sys_public.h"
@@ -128,11 +129,44 @@ const char * idSoundSystemLocator::EngineLabel( void ) {
 	return idStr::Icmp( providerName, "wwise" ) == 0 ? "Sound engine: Wwise" : "Sound engine: OpenAL";
 }
 
+/*
+================
+TestLength_f
+
+s_testLength <shader> [diversity] [channel]: starts the shader on a spare emitter of the playing
+world through the active sound engine, prints the length StartSound returns (what the game times
+chains and script waits with, D-079) and stops it again. Same command under both engines.
+================
+*/
+static void TestLength_f( const idCmdArgs &args ) {
+	idSoundWorld *world = soundSystem->GetPlayingSoundWorld();
+	if ( args.Argc() < 2 || world == NULL ) {
+		common->Printf( "usage: s_testLength <shader> [diversity 0..1] [channel] (needs a playing sound world)\n" );
+		return;
+	}
+	const idSoundShader *shader = declManager->FindSound( args.Argv( 1 ), false );
+	if ( shader == NULL ) {
+		common->Printf( "s_testLength: no sound shader %s\n", args.Argv( 1 ) );
+		return;
+	}
+	const float diversity = args.Argc() > 2 ? (float)atof( args.Argv( 2 ) ) : 0.0f;
+	const int channel = args.Argc() > 3 ? atoi( args.Argv( 3 ) ) : 1;
+	idSoundEmitter *emitter = world->AllocSoundEmitter();
+	soundShaderParms_t parms;
+	memset( &parms, 0, sizeof( parms ) );	// zero: the shader's own values (OpenAL needs parms)
+	emitter->UpdateEmitter( vec3_origin, 0, &parms );
+	const int length = emitter->StartSound( shader, (s_channelType)channel, diversity, 0, true );
+	emitter->Free( true );
+	common->Printf( "s_testLength %s %s diversity %.2f channel %d: %d ms\n", providerName, shader->GetName(), diversity, channel, length );
+}
+
 void idSoundSystemLocator::Init( void ) {
 	soundSystem = &soundSystemLocal;
 	providerName = "openal";
 	cmdSystem->AddCommand( "s_switchBackend", SwitchBackend_f, CMD_FL_SOUND,
 		"saves the game, then starts it again with the other sound engine at that save (section 8.9)" );
+	cmdSystem->AddCommand( "s_testLength", TestLength_f, CMD_FL_SOUND,
+		"prints the length StartSound returns for a sound shader under the active sound engine (test)" );
 	relaunchArgs.Clear();
 	for ( int i = 0; i < com_numConsoleLines; i++ ) {
 		if ( DropStartupLine( com_consoleLines[i] ) ) {

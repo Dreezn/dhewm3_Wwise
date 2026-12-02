@@ -1634,8 +1634,8 @@
       "id": "S-138",
       "date": "2026-12-02",
       "phase": "Assignment",
-      "action": "Implementing D-079: original sample lengths for StartSound (radio exception) and no reuse of emitters whose sounds still play",
-      "result": "In progress",
+      "action": "Implementing D-079: original sample lengths for StartSound (radio exception) and no reuse of emitters whose sounds still play. Implemented (build p75; p73 and p74 built, p74's test command crashed OpenAL with NULL parms in UpdateEmitter, fixed in p75): idSoundSystemWwise::SampleLengthMs (header only, OpenAL's count, cached) and OriginalLengthMs (diversity choice, cached per shader); PostShader returns the original length, on channel 11 the event length with the original as fallback; Free(false) keeps the sounds on the emitter's own object (freedPlaying), AllocSoundEmitter skips an emitter while StillSounding. New console command s_testLength <shader> [diversity] [channel] (snd_locator.cpp, both engines). Test (Underground_AfterCutscene): 10 shaders x 3 diversities (random entries, lead-in, loop, 11 kHz, 22 kHz, stereo, ogg, implicit, rchat_1, sit_rep_marine_01, player_rocket_explode): all 30 lengths equal under OpenAL and Wwise; channel 11: rchat_1 6369 ms (event = original), stone_movement_loop 1856 ms (looping event, fallback to the original), campbell_fs 353 ms (DurationMax of the random container; OpenAL 297/316). Emitter reuse (s_wwiseShowStartSound): rocket explosion freed on emitter 361, a second one at once got 368, a third 3.7 s later got 361 again. Not mirrored: OpenAL's no_dups bump to the next entry and its 0 for a PLAY_ONCE or same-frame restart",
+      "result": "OK",
       "decision": "D-079",
       "notes": ""
     }
