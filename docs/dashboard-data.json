@@ -1724,10 +1724,10 @@
       "id": "S-148",
       "date": "2026-12-02",
       "phase": "Assignment",
-      "action": "User: make a copy for the features; zone design approved (D-083, D-084). Making the course branch and folder, then the first step: measuring which texture the player's feet touch",
-      "result": "In progress",
+      "action": "User: make a copy for the features; zone design approved (D-083, D-084). Making the course branch and folder, then the first step: measuring which texture the player's feet touch. Built on branch course (folder dhewm3-CLAUDE-course): snd_wwise_course.cpp, two methods with an empty default at the end of idSoundEmitter and idSoundWorld (SetSurfaceTexture, SetPlayerDead), one call each in Actor.cpp and PlayerView.cpp of game and d3xp, tables mods/flashlight/wwise/footsteps.txt and zones/mc_underground.txt (draft zone distances: Small 5, Medium 8, Large 10, Outside 10 m), overlay s_wwiseCourse 1, wwise_test course, keydown and keyup. Deviation from the draft: alive/dead is sent from PlayerView every frame by health, only on a change, instead of from idPlayer::Killed, so a respawn and a loaded save need no extra code. Measured with a throwaway survey command (removed again): 1767 positions, mostly the visible texture; invisible brushes keep the last surface. Tests in mc_underground: zone values cross smoothly through the opening between areas 21 and 22, Environment Outside on Mars, PlayerLife Dead after kill, steps sharprock to Rock and cavhexfloor2 to Metal; a Switch Container in a throwaway Wwise project rendered Rock at -38 dB and Metal at -20 dB, the 18 dB set in Wwise. OpenAL and a run without the tables work. Failed attempts: c02 and c06 (a newline lost in a heredoc), the first Wwise server wait. Not tested: Grate, Concrete and Dirt by walking, the ear test of the zones, a savegame load, d3xp in game, doors opening and closing",
+      "result": "OK",
       "decision": "D-083, D-084",
-      "notes": ""
+      "notes": "Correct the tables by walking; student readme; package from course"
     },
     {
       "id": "S-149",
