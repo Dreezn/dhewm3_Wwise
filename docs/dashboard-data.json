@@ -1764,6 +1764,15 @@
       "result": "OK",
       "decision": "D-083",
       "notes": ""
+    },
+    {
+      "id": "S-153",
+      "date": "2026-12-02",
+      "phase": "Assignment",
+      "action": "User: the Wwise course line does not fit on the screen; remove it and show its elements with s_drawSounds, on separate lines (D-086). Building it on course",
+      "result": "In progress",
+      "decision": "D-086",
+      "notes": ""
     }
   ],
   "decisions": [
@@ -2036,6 +2045,15 @@
       "reason": "`main` stays close to vanilla (D-083)",
       "status": "Accepted (user)",
       "revisit": "The list is wanted on `main` too"
+    },
+    {
+      "id": "D-086",
+      "date": "2026-12-02",
+      "category": "Assignment",
+      "decision": "The course debug line (s_wwiseCourse) is removed; its information moves to the s_drawSounds display, on separate lines (branch course)",
+      "reason": "The line is too long for the screen",
+      "status": "Accepted (user)",
+      "revisit": ""
     },
     {
       "id": "D-001",
