@@ -1544,10 +1544,10 @@
       "id": "S-128",
       "date": "2026-12-02",
       "phase": "Phase 6",
-      "action": "User asked how the radio chatter works in the underground level after the demons are released, and for a startup option that turns off the ambience and tension chatter (not the messages to the player) with both backends. Survey (local, results only), then a proposal",
-      "result": "In progress",
+      "action": "User asked how the radio chatter works in the underground level after the demons are released, and for a startup option that turns off the ambience and tension chatter (not the messages to the player) with both backends. Survey (local, results only): every HUD radio message is a func_radiochatter entity (game/Misc.cpp idFuncRadioChatter): on activation it raises the HUD radio icon, plays snd_radiochatter on the player's SND_CHANNEL_RADIO (global), and after the sound length + 150 ms lowers the icon and fires its targets. mc_underground has 35: 8 Sarge lines to the player (mc_under_sarge_radio1/4/5/7/8/10/13/14, objectives); 15 generic combat chatter rchat_1..15 (radio_chatter/chatter_01..08, radio_chatter2/*), no targets, fired by the level script: rchat_1 and rchat_7 at the end of the invasion sequence, then five script threads radio_chat_1..5 that fire them every 3 to 21 s (started by trigger_relay_282 after the return objective, trigger_relay_286 after the sit-reps, trigger_relay_287, zombiechase_relay, trigger_once_141; stopped by three radio_chat_stop triggers), and trigger_relay_307 (rchat_13); func_radiochatter_11 plays rchat_1 and chains to Sarge radio5; squad reports sit_rep_marine_01..04 (chain Sarge radio5 -> sit-reps -> radio_chat_2) and marine_exit_01..02 (chain to Sarge radio8); 5 brooks* entities without sound (HUD icon from frame commands). The map's time keys differ from the real lengths (chatter_01 6.09 vs 6.37 s, sit_rep_marine_01 3.34 vs 3.93 s). The comm chatter of speaker_seq_invasion is a world speaker, not the HUD radio. Proposal to the user: a game cvar that lists sound shader patterns to mute in idFuncRadioChatter, keeping the chains",
+      "result": "OK",
       "decision": "",
-      "notes": ""
+      "notes": "Proposal waits for the user's approval"
     }
   ],
   "decisions": [
