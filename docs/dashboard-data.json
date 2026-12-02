@@ -1827,6 +1827,15 @@
       "result": "OK",
       "decision": "D-088",
       "notes": ""
+    },
+    {
+      "id": "S-160",
+      "date": "2026-12-02",
+      "phase": "Assignment",
+      "action": "User: the map loads in DarkRadiant but the 3D view shows 'shader not found'. Cause, from darkradiant.log and user.xml: the engine path is set to the course build folder (build/RelWithDebInfo), which has no pk4 files, so textures, models and entity classes are missing. Fix for the user: engine path to the Steam Doom 3 folder, Mod and Mod Base stay empty, and do not save the map before that. The working copy is unchanged. The fix is not confirmed yet",
+      "result": "Waiting for the user",
+      "decision": "D-088",
+      "notes": ""
     }
   ],
   "decisions": [
