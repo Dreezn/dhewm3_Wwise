@@ -1818,6 +1818,15 @@
       "result": "OK",
       "decision": "D-087",
       "notes": "Q-34"
+    },
+    {
+      "id": "S-159",
+      "date": "2026-12-02",
+      "phase": "Assignment",
+      "action": "User: yes, prepare the map copy for DarkRadiant (D-088). Writing the tool on course, making the working copy, testing in game. The other edits (door, bridge, pit, end screen) come later",
+      "result": "In progress",
+      "decision": "D-088",
+      "notes": ""
     }
   ],
   "decisions": [
@@ -2108,6 +2117,15 @@
       "reason": "The user says so; the course version may hold a copy of an id map, which may not be in the public repo",
       "status": "Accepted (user)",
       "revisit": "The user wants course online again (the online branch was deleted in S-158)"
+    },
+    {
+      "id": "D-088",
+      "date": "2026-12-02",
+      "category": "Assignment",
+      "decision": "The course level is a copy of mc_underground.map; the user edits a working copy in DarkRadiant, a tool takes over only the entity changes into the original (section 8.14, S-157, S-158)",
+      "reason": "The user wants to remove emitters by hand; the brushes must stay unchanged",
+      "status": "Accepted (user: yes, prepare it)",
+      "revisit": "The tool cannot take over the changes the user wants"
     },
     {
       "id": "D-001",
