@@ -1751,7 +1751,7 @@
       "id": "S-151",
       "date": "2026-12-02",
       "phase": "Assignment",
-      "action": "User: build the on-screen list on the course version, not on main (D-085). Built (course build c08) and tested with screenshots. With all banks: pistol fire x2, footsteps with [Metal] x3, thud, pistol raise, heartbeat. With only StepBank: thud and pistol raise in orange with (no event). Player damage: a fall from z 900 gave an empty list and no pain sound in the log (not diagnosed, test position doubtful); the console command damage with 20 and with 1 both killed the player: Play_player_sounds_death posted at the listener both times, seen in the list in both runs. A pain sound without dying is NOT tested. Differences from the design: a line stays at least 2 s, or as long as its sound plays (long one-shots too); a repeat of the same event and channel moves its line to the top and counts up, also when other sounds came in between; only sounds at the listener are listed, so an in-world event without a bank is not. The list is in s_drawSounds 1 and 2",
+      "action": "User: build the on-screen list on the course version, not on main (D-085). Built (course build c08) and tested with screenshots. With all banks: pistol fire x2, footsteps with [Metal] x3, thud, pistol raise, heartbeat. With only StepBank: thud and pistol raise in orange with (no event). Player damage: a fall from z 900 gave an empty list and no pain sound in the log (not diagnosed, test position doubtful); the player died in both runs with the console command damage (20 and 1), which was first blamed on the command; CORRECTED in S-153: the test position 2800 -1400 130 kills the player without it, so the cause of these deaths is not known: Play_player_sounds_death posted at the listener both times, seen in the list in both runs. A pain sound without dying was not tested here; done in S-153. Differences from the design: a line stays at least 2 s, or as long as its sound plays (long one-shots too); a repeat of the same event and channel moves its line to the top and counts up, also when other sounds came in between; only sounds at the listener are listed, so an in-world event without a bank is not. The list is in s_drawSounds 1 and 2",
       "result": "OK",
       "decision": "D-085",
       "notes": ""
@@ -1769,8 +1769,8 @@
       "id": "S-153",
       "date": "2026-12-02",
       "phase": "Assignment",
-      "action": "User: the Wwise course line does not fit on the screen; remove it and show its elements with s_drawSounds, on separate lines (D-086). Building it on course",
-      "result": "In progress",
+      "action": "User: the Wwise course line does not fit on the screen; remove it and show its elements with s_drawSounds, on separate lines (D-086). Built on course (c09; the link waited until the user closed the game). idWwiseCourse::DrawState draws Area, Environment, PlayerLife, the zones, Surface and Texture on separate lines above the list; s_wwiseCourse is gone; readme and table comments name s_drawSounds 1 instead. Screenshots at 1024x768: everything fits, also with the scene capture label and a texture name. Other resolutions not checked. First layout run: the footstep and sound list part was empty (too short); second run: the player died at 2800 -1400 130 without a damage command; third run at the map start: footsteps with [Metal] x3, pistol raise, and damage player1 10 gives Play_player_sounds_pain_small in the list without dying",
+      "result": "OK",
       "decision": "D-086",
       "notes": ""
     },
@@ -1781,6 +1781,15 @@
       "action": "User: the mounted flashlight does not toggle in the recording run (course exe, +map). Cause: no key was bound; only the student launcher binds L, the recording shortcut does not. After 'bind l _button5' in the console the user reports that it works; the binding is in My Games/dhewm3/flashlight/dhewm.cfg. The user's report, not tested by Claude",
       "result": "OK",
       "decision": "D-080",
+      "notes": ""
+    },
+    {
+      "id": "S-155",
+      "date": "2026-12-02",
+      "phase": "Assignment",
+      "action": "The user's recording of the chosen part of Underground (course build, +map): mc_underground_20261202_222723.csv in My Games/dhewm3/flashlight/scenes, 425 s, 297 events, 67 at the listener, 96 looping; listener from -478 -3042 644 to 520 312 204. Only counted so far; which part it covers and whether a copy of the map is needed is not evaluated yet",
+      "result": "OK",
+      "decision": "D-070",
       "notes": ""
     }
   ],
