@@ -1800,6 +1800,15 @@
       "result": "OK",
       "decision": "D-070, D-083",
       "notes": "Q-34 to Q-37"
+    },
+    {
+      "id": "S-157",
+      "date": "2026-12-02",
+      "phase": "Assignment",
+      "action": "User: considers removing ambience and one-shot emitters, so would a level copy be better suited together with the other changes? Licensing is no issue for the user (students own the Steam version); course need not be online, local git is enough (D-087). Checking in the engine code what a map copy needs",
+      "result": "In progress",
+      "decision": "D-087",
+      "notes": ""
     }
   ],
   "decisions": [
@@ -2081,6 +2090,15 @@
       "reason": "The line is too long for the screen",
       "status": "Accepted (user)",
       "revisit": ""
+    },
+    {
+      "id": "D-087",
+      "date": "2026-12-02",
+      "category": "Publishing",
+      "decision": "Branch course does not need to be online; a local git is enough. From now on only main is pushed",
+      "reason": "The user says so; the course version may hold a copy of an id map, which may not be in the public repo",
+      "status": "Accepted (user)",
+      "revisit": "The existing online branch course is still there; removing it needs the user's word"
     },
     {
       "id": "D-001",
