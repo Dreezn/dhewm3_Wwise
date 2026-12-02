@@ -1791,6 +1791,15 @@
       "result": "OK",
       "decision": "D-070",
       "notes": ""
+    },
+    {
+      "id": "S-156",
+      "date": "2026-12-02",
+      "phase": "Assignment",
+      "action": "User, after the recording: (1) the user did not die in the run, so death and what follows is not captured (remind the user); (2) ideally the game restarts from the save after a death; (3) map edits for the course: close the door just before the save for good, remove adrenaline, extend the bridge faster (shorter wait between the pieces), block or remove the shotgun pit, an 'end of assignment' screen past the room that introduces the 2 imps; (4) of the 297 events: how many are ambience placed in the level, how many ambience triggers on the player, are they unique. Investigation and proposal only, nothing built",
+      "result": "In progress",
+      "decision": "D-070, D-083",
+      "notes": ""
     }
   ],
   "decisions": [
