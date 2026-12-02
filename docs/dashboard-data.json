@@ -1652,10 +1652,10 @@
       "id": "S-140",
       "date": "2026-12-02",
       "phase": "Assignment",
-      "action": "User (BFG Edition mounts the flashlight on the shoulder) asks: a battery with a HUD element to reuse?; the flashlight as a Game Parameter with on/off events; build it as a mod instead of changing game code; and whether anything besides the backend switch changed game behaviour so far. Investigating",
-      "result": "In progress",
+      "action": "User (BFG Edition mounts the flashlight on the shoulder) asks: a battery with a HUD element to reuse?; the flashlight as a Game Parameter with on/off events; build it as a mod instead of changing game code; and whether anything besides the backend switch changed game behaviour so far. Results (local, read only): (1) behaviour changes outside the Wwise provider since 018e040: build files; Common.cpp starts the locator; the opt-in radio filter g_radioChatterMute (default empty = original game); snd_shader.cpp marks Wwise banks (Wwise only); OpenAL path: F8 bound to s_switchBackend once if F8 is free, and the label 'Sound engine' in s_drawSounds; new console commands. No gameplay change with default settings. (2) HUD: no battery element; the air meter (player_air) shows in airless areas, which Underground has, so reuse collides; the stamina meter (player_stamina) is free in single player but means stamina. A real battery bar needs a hud.gui override or a new GUI window. (3) Data-only mod (fs_game folder, script and def): feasible with script events (spawn a projected light with the flashlight5 values, move it with the view each frame via getViewAngles, toggle with a key bound to an impulse/_button or 'trigger' (a cheat command), battery drain in script). Costs: overrides id scripts/defs (derived id content, never in the repo; shipped as a separate pk4), saves made without the mod do not load with it (script checksum), per-frame light movement in script can lag a frame. (4) On/off events: new sound shaders flashlight_on/off played by the mod become Play_flashlight_on/off under Wwise (D-052), harmless under OpenAL. A battery Game Parameter needs a way to set a named RTPC, which no script event or sound interface call offers today: needs a small code addition (for example a script event setGameParameter that OpenAL ignores). Recommendation to the user: the mounted flashlight in game code behind g_mountedFlashlight (S-139) plus one generic sound-interface call for named Game Parameters; or the data-only mod with on/off events only and no battery RTPC",
+      "result": "OK",
       "decision": "",
-      "notes": ""
+      "notes": "Choice waits for the user"
     }
   ],
   "decisions": [
