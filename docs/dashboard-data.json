@@ -1742,10 +1742,10 @@
       "id": "S-150",
       "date": "2026-12-02",
       "phase": "Assignment",
-      "action": "User: (1) the student readme lists the game syncs; (2) the user records the run through Underground, then decides whether a copy of the map is needed; (3) the sound overlay seems to leave out footsteps, gunshots and player damage; a display on the screen for those would be nice. Readme on branch course; the overlay is checked in the code and proposed, not built yet",
-      "result": "In progress",
+      "action": "User: (1) the student readme lists the game syncs; (2) the user records the run through Underground, then decides whether a copy of the map is needed; (3) the sound overlay seems to leave out footsteps, gunshots and player damage; a display on the screen for those would be nice. Readme on branch course; the overlay is checked in the code and proposed, not built yet. Readme of branch course: section 3 lists RTPC_MasterVolume, the four zone parameters, Footstep_Surface, Environment and PlayerLife; the older parameters stay out, as the user asked in S-145. Overlay: the user is right in effect, see the end of section 8.10; Q-33 open. Nothing built or run, the package is not rebuilt",
+      "result": "OK",
       "decision": "D-083, D-084",
-      "notes": ""
+      "notes": "Q-33"
     }
   ],
   "decisions": [
@@ -2497,5 +2497,12 @@
       "revisit": "Proceed gate changes"
     }
   ],
-  "questions": []
+  "questions": [
+    {
+      "id": "Q-33",
+      "question": "Sound overlay: a list on the screen for the player's own sounds (end of section 8.10): approve the design?",
+      "status": "Open",
+      "answer": ""
+    }
+  ]
 }
