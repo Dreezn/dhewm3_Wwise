@@ -1863,6 +1863,15 @@
       "result": "OK",
       "decision": "D-088",
       "notes": "Q-38"
+    },
+    {
+      "id": "S-164",
+      "date": "2026-12-03",
+      "phase": "Assignment",
+      "action": "User: can the sequence of the running scientist, tied to speaker_298, be stopped? Traced in the map and script: the safety bridge gui starts trigger_relay_240 (2 s), which shows underground_labcoat_young_todd_1 (runs to path_corner_6, where func_remove_7 removes it), trigger_relay_261 (speaker_298) and trigger_relay_288 (radio chatter, the Sarge message). Simulated with merge: deleting the runner, trigger_relay_261 and speaker_298 is taken over without new problems and the radio chatter stays. No enemy is in this chain; the maintenance worker chased by a zombie (zombiechase_relay, started by func_door_34) is a separate scene. Working copy not changed, not run in game",
+      "result": "OK",
+      "decision": "D-088",
+      "notes": ""
     }
   ],
   "decisions": [
