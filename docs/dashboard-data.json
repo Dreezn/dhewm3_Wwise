@@ -1647,6 +1647,15 @@
       "result": "OK",
       "decision": "",
       "notes": "Proposal waits for the user's approval"
+    },
+    {
+      "id": "S-140",
+      "date": "2026-12-02",
+      "phase": "Assignment",
+      "action": "User (BFG Edition mounts the flashlight on the shoulder) asks: a battery with a HUD element to reuse?; the flashlight as a Game Parameter with on/off events; build it as a mod instead of changing game code; and whether anything besides the backend switch changed game behaviour so far. Investigating",
+      "result": "In progress",
+      "decision": "",
+      "notes": ""
     }
   ],
   "decisions": [
