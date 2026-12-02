@@ -783,6 +783,14 @@ This is the banner on the dashboard. Update it whenever the next step changes.
 - Phase 0 build: not attempted.
 - Wwise SDK check: not attempted (SDK path unknown, §11 Q1).
 
+### 12.3 Backlog
+
+Work the user asked to keep for later. Remind the user when the current work is done.
+
+| Added | Item | Status |
+|---|---|---|
+| 2026-12-02 | Clean up the Wwise project (user, during S-130) | Open |
+
 ## 13. Decisions
 
 | ID | Date | Category | Decision | Reason | Status | Revisit when |
