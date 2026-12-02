@@ -1755,6 +1755,15 @@
       "result": "OK",
       "decision": "D-085",
       "notes": ""
+    },
+    {
+      "id": "S-152",
+      "date": "2026-12-02",
+      "phase": "Assignment",
+      "action": "User: record the scene from the course project, is it possible? Checked: yes. The course exe, started in main's build/RelWithDebInfo (the course build has no banks), with the flashlight mod, loaded a copy of the user's save Underground_AfterCutscene (208 of 208 sounds restored), found the footstep and zone tables, bound F11 and wrote a test capture (20 events in 1.4 s, by command, the key itself not pressed). With fs_game flashlight the csv goes to flashlight/scenes, not base/scenes, and saves are read from flashlight/savegames only. Found: the shortcut in the course build folder starts main's exe; not changed. Not tested: the mounted flashlight in a save made without the mod",
+      "result": "OK",
+      "decision": "D-083",
+      "notes": ""
     }
   ],
   "decisions": [
