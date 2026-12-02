@@ -1548,6 +1548,15 @@
       "result": "OK",
       "decision": "",
       "notes": "Proposal waits for the user's approval"
+    },
+    {
+      "id": "S-129",
+      "date": "2026-12-02",
+      "phase": "Phase 6",
+      "action": "Radio chatter filter (D-078): implementing g_radioChatterMute",
+      "result": "In progress",
+      "decision": "D-078",
+      "notes": ""
     }
   ],
   "decisions": [
@@ -1748,6 +1757,15 @@
       "reason": "Projectiles and barrels free their emitter when they explode, so the explosion shake was lost; OpenAL keeps a freed emitter until its sounds end (REMOVE_STATUS_WAITSAMPLEFINISHED)",
       "status": "Accepted (user: 'yup, go ahead!')",
       "revisit": "wwise_test shake gives a positive shake that ends with the sample; rocket at a wall shakes like OpenAL (user check)"
+    },
+    {
+      "id": "D-078",
+      "date": "2026-12-02",
+      "category": "Radio chatter",
+      "decision": "Game cvar g_radioChatterMute (default empty: the original game): sound shader name patterns (idStr::Filter, case-insensitive, separated by spaces or commas). idFuncRadioChatter::Event_Activate on a matching snd_radiochatter plays no sound and raises no HUD icon, but still fires its targets after the map's time key + 150 ms, so chains and scripts carry on; its reset does not lower the icon. Read at each activation, so it can change at any time. Game code only: no change to the sound backends, the map, the script or the savegame. Base game only (d3xp not changed). For mc_underground: rchat_* mutes the generic combat chatter; sit_rep_marine_* marine_exit_* also the squad reports",
+      "reason": "Underground as an assignment level: the ambience chatter makes evaluation hard, the lines to the player tell the story (S-128)",
+      "status": "Accepted (user: 'you can go ahead with building it'; filter can change later)",
+      "revisit": "Muted lines do not play, Sarge lines and objectives still follow, under OpenAL and Wwise"
     },
     {
       "id": "D-001",
