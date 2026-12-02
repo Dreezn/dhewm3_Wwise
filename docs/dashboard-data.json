@@ -1539,6 +1539,15 @@
       "result": "OK",
       "decision": "D-077",
       "notes": "User check: fire a rocket at a nearby wall under Wwise and OpenAL and compare the view shake"
+    },
+    {
+      "id": "S-128",
+      "date": "2026-12-02",
+      "phase": "Phase 6",
+      "action": "User asked how the radio chatter works in the underground level after the demons are released, and for a startup option that turns off the ambience and tension chatter (not the messages to the player) with both backends. Survey (local, results only), then a proposal",
+      "result": "In progress",
+      "decision": "",
+      "notes": ""
     }
   ],
   "decisions": [
