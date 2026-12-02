@@ -1688,7 +1688,7 @@
       "id": "S-144",
       "date": "2026-12-02",
       "phase": "Assignment",
-      "action": "User answers Q-27: the default Wwise effects must work, including Silence (D-081). Linking the standard plug-ins",
+      "action": "User answers Q-27: the default Wwise effects must work, including Silence (D-081). Linking the standard plug-ins. User adds: the default encoding options as well, the scope is what Wwise Fundamentals / Wwise 101 covers",
       "result": "In progress",
       "decision": "D-081",
       "notes": ""
@@ -1924,7 +1924,7 @@
       "id": "D-081",
       "date": "2026-12-02",
       "category": "Wwise integration",
-      "decision": "The game links and registers the standard plug-ins that come with the Wwise SDK (effects, sources including Silence, Opus decoder), not only Vorbis. No game behaviour changes",
+      "decision": "The game links and registers the standard plug-ins that come with the Wwise SDK (effects, sources including Silence, Opus decoder), not only Vorbis. No game behaviour changes. Added by the user: the default encodings too; the measure is what the course Wwise Fundamentals / Wwise 101 covers",
       "reason": "Students need effects (three room-size reverbs, EQ, Silence); a plug-in works in game only when the game links it (Q-27)",
       "status": "Accepted (user)",
       "revisit": "A plug-in a student needs is missing"
