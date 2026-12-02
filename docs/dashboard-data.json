@@ -1629,6 +1629,15 @@
       "result": "OK",
       "decision": "",
       "notes": "Waits for the user's approval"
+    },
+    {
+      "id": "S-138",
+      "date": "2026-12-02",
+      "phase": "Assignment",
+      "action": "Implementing D-079: original sample lengths for StartSound (radio exception) and no reuse of emitters whose sounds still play",
+      "result": "In progress",
+      "decision": "D-079",
+      "notes": ""
     }
   ],
   "decisions": [
@@ -1838,6 +1847,15 @@
       "reason": "Underground as an assignment level: the ambience chatter makes evaluation hard, the lines to the player tell the story (S-128)",
       "status": "Accepted (user: 'you can go ahead with building it'; filter can change later)",
       "revisit": "Muted lines do not play, Sarge lines and objectives still follow, under OpenAL and Wwise"
+    },
+    {
+      "id": "D-079",
+      "date": "2026-12-02",
+      "category": "Audio design",
+      "decision": "(1) StartSound under Wwise returns what OpenAL returns: the length of the first sample played (lead-in or the entry chosen from the diversity, one pass for a loop), read from the sample file header and cached; except on the radio channel (11, func_radiochatter), which returns the student's event length (DurationMax) and falls back to the original length when the event has none. (2) A freed emitter is not handed out again while the sounds it started still play (as OpenAL's REMOVE_STATUS_WAITSAMPLEFINISHED); savegames write it as skipped, as now. Wwise provider only: OpenAL, game code, content and the savegame layout unchanged",
+      "reason": "Game timing (chains, script waits) independent of the student's Wwise project, with freedom for radio calls (S-135 to S-137); sounds of freed emitters no longer move to a new owner or get stopped by it",
+      "status": "Accepted (user: 'Yes, build it')",
+      "revisit": "Lengths match OpenAL for one-shots, loops and random shaders; radio uses the event length; an explosion tail keeps playing where it started"
     },
     {
       "id": "D-001",
