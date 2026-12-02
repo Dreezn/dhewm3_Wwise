@@ -603,7 +603,7 @@ No switches and no triggers exist yet. Wwise's built-in parameters (distance, az
 
 **Also possible, not in this draft.** A State for the story (before and after the invasion in Underground). The event that would trigger it has not been looked up.
 
-### 8.14 Course version of Underground: map edits, restart after death, end screen (DRAFT, not approved; Q-34 to Q-37)
+### 8.14 Course version of Underground: map edits, restart after death, end screen (DRAFT, not approved; Q-34 to Q-38)
 
 Source: the map and script of the base game read locally (S-156), the user's recording (S-155). Nothing is built or tried in game.
 
@@ -640,6 +640,12 @@ Source: the map and script of the base game read locally (S-156), the user's rec
 The 120 speaker events are the first candidates to filter. Full list with an empty keep column: `build/underground_events.csv` (local, git-ignored). Not captured: the player's death and what follows (the user did not die).
 
 **Filtering, when the user has chosen.** A: the events only leave the assignment list; the speakers stay and their events show up as missing. B (recommended): the script removes the filtered speakers, so they are gone from the game and from `wwise_missing` (works for speakers; the other groups stay).
+
+**Own sound names (S-162, proposed, Q-38).** The user types a clear new name in `s_shader` of a speaker in DarkRadiant (letters, digits, underscores; for example `ug_steam_pipe_leak`). The event is `Play_ug_steam_pipe_leak`. Speakers with the same name share one event.
+- *Merge writes the definition.* For every `s_shader` name that id does not define, `merge` writes a sound shader with that name in a .sndshd file of the mod, with the content of the shader id's map has on that speaker. It names id's sample and copies no audio. So the original length, distances, looping and the level for lights and shakes stay. Two speakers with different originals and one new name: the first is used, and merge reports it.
+- *Why a definition is needed.* Without one, the game treats the name as a map data error: a missing event is not shown in `s_drawSounds 1` and not listed by `wwise_missing`.
+- *A new speaker* has no original: a definition with default distances and no sample; the length comes from the event.
+- *Limits.* Only for speakers. Names from id's definitions (weapons, monsters, player, doors) stay. The reference banks of main do not hold the new events, so a renamed speaker is silent with those banks. The lookup table and the event list of the recording show the old names until they are made again.
 
 ## 9. Test plan
 
@@ -697,6 +703,7 @@ This table is the source of truth for the dashboard's open-questions list. Answe
 | Q-35 | Shotgun pit: keep the shotgun on the closed floor (recommended) or leave it out? | Open | |
 | Q-36 | End screen: where does it start, own screen with a small engine addition (recommended) or fade to the main menu? After death: Restart button or load at once? | Open | |
 | Q-37 | Events: which speaker events leave the assignment (build/underground_events.csv); remove their speakers from the game (B, recommended) or only leave the list (A)? | Open | |
+| Q-38 | Own sound names (section 8.14): approve that a new s_shader name typed in DarkRadiant gets a generated definition based on the shader id had there, so it becomes the event Play_name? | Open | |
 
 ## 12. Progress log
 
@@ -913,6 +920,7 @@ This is the banner on the dashboard. Update it whenever the next step changes.
 | S-159 | 2026-12-02 | Assignment | User: yes, prepare the map copy for DarkRadiant (D-088). Done on course: tools/course_map.py (prepare, check, merge) and the working copy level/mc_underground.map (id content, local only). Tool tests: an unchanged copy and one rewritten by a simulated editor both give id's map back byte for byte; 303 speakers removed, a key changed, a speaker added: taken over, brushes unchanged. Game tests (scratch copy of the mod, mc_underground, invasion relay triggered): the copy loads, no out of date message for .cm and .aas. FAILED first: with all speakers deleted, after_invasion and canister_mover ended with 'Entity not found for event trigger'. So a speaker that the level script or a key names stays, without s_shader (silent): 79 of 303. A first rule was too broad (291), then exact. With 224 deleted and 79 silent the warnings are the same as with the unchanged copy, also after calling airlock1_activate, airlock2_activate, postinvasion_spooky01 and crane_drop from the console (no error; what they did was not looked at). Not tested: monsters walking, a full walk, a file saved by DarkRadiant. The user installed DarkRadiant 3.9.0 meanwhile and asked for Mod and Mod Base: leave empty (answer not tried here). The local branch course has no upstream any more. The other edits (door, bridge, pit, end screen) come later | OK | D-088 | |
 | S-160 | 2026-12-02 | Assignment | User: the map loads in DarkRadiant but the 3D view shows 'shader not found'. Cause, from darkradiant.log and user.xml: the engine path is set to the course build folder (build/RelWithDebInfo), which has no pk4 files, so textures, models and entity classes are missing. Fix for the user: engine path to the Steam Doom 3 folder, Mod and Mod Base stay empty, and do not save the map before that. The working copy is unchanged. The user then worked on with a correct engine path (log: the Steam base folder and its pk4 files are read); the remaining pink is most likely caulk, hidden with the Caulk filter (from the image colours, screen not seen) | OK | D-088 | |
 | S-161 | 2026-12-02 | Assignment | User: find a speaker by event name in DarkRadiant? Made a lookup table build/underground_speakers.csv (local, git-ignored): the 303 speakers with event (213 different), name, position, what starts them, whether deleting leaves them silent (79), and whether the event was heard in the recording (120 events). The naming rule matches all 297 recorded events. Questions answered on the way, from the installed DarkRadiant files and the map: filters, selection keys, triggers, deleting zombies (some start other things and are not protected by the tool) | OK | D-088 | |
+| S-162 | 2026-12-02 | Assignment | User: can sound shader names be invented, mapped to events the students can use? Engine code read, nothing built. Yes, with a definition (.sndshd): a name without one counts as a map data error (D-066) and its missing event is not listed for the student. Design proposed in section 8.14 (Q-38). Also read the editor autosave with the merge code: DarkRadiant drops keys with an empty value (242 soundgroup, 4 on_activate, 1 model), which merge would take over as removed although an empty value can override the inherited one. Fixing that in tools/course_map.py | In progress | D-088 | Q-38 |
 
 **Next step:** see N-01 in §12.0.
 

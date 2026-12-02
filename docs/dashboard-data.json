@@ -1845,6 +1845,15 @@
       "result": "OK",
       "decision": "D-088",
       "notes": ""
+    },
+    {
+      "id": "S-162",
+      "date": "2026-12-02",
+      "phase": "Assignment",
+      "action": "User: can sound shader names be invented, mapped to events the students can use? Engine code read, nothing built. Yes, with a definition (.sndshd): a name without one counts as a map data error (D-066) and its missing event is not listed for the student. Design proposed in section 8.14 (Q-38). Also read the editor autosave with the merge code: DarkRadiant drops keys with an empty value (242 soundgroup, 4 on_activate, 1 model), which merge would take over as removed although an empty value can override the inherited one. Fixing that in tools/course_map.py",
+      "result": "In progress",
+      "decision": "D-088",
+      "notes": "Q-38"
     }
   ],
   "decisions": [
@@ -2654,6 +2663,12 @@
     {
       "id": "Q-37",
       "question": "Events: which speaker events leave the assignment (build/underground_events.csv); remove their speakers from the game (B, recommended) or only leave the list (A)?",
+      "status": "Open",
+      "answer": ""
+    },
+    {
+      "id": "Q-38",
+      "question": "Own sound names (section 8.14): approve that a new s_shader name typed in DarkRadiant gets a generated definition based on the shader id had there, so it becomes the event Play_name?",
       "status": "Open",
       "answer": ""
     }
