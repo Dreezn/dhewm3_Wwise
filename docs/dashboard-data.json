@@ -1751,8 +1751,8 @@
       "id": "S-151",
       "date": "2026-12-02",
       "phase": "Assignment",
-      "action": "User: build the on-screen list on the course version, not on main (D-085). Building it",
-      "result": "In progress",
+      "action": "User: build the on-screen list on the course version, not on main (D-085). Built (course build c08) and tested with screenshots. With all banks: pistol fire x2, footsteps with [Metal] x3, thud, pistol raise, heartbeat. With only StepBank: thud and pistol raise in orange with (no event). Player damage: a fall from z 900 gave an empty list and no pain sound in the log (not diagnosed, test position doubtful); the console command damage with 20 and with 1 both killed the player: Play_player_sounds_death posted at the listener both times, seen in the list in both runs. A pain sound without dying is NOT tested. Differences from the design: a line stays at least 2 s, or as long as its sound plays (long one-shots too); a repeat of the same event and channel moves its line to the top and counts up, also when other sounds came in between; only sounds at the listener are listed, so an in-world event without a bank is not. The list is in s_drawSounds 1 and 2",
+      "result": "OK",
       "decision": "D-085",
       "notes": ""
     }
