@@ -1584,6 +1584,15 @@
       "result": "OK",
       "decision": "",
       "notes": "Engine guard optional, offered to the user"
+    },
+    {
+      "id": "S-133",
+      "date": "2026-12-02",
+      "phase": "Phase 6",
+      "action": "User: the radio icon is not broken; it went away early because of the speedup (S-132): game timers (the icon reset, the script waits) ran 2.75 times faster than the audio. The icon fix proposed in S-130 is dropped. The dense radio messages at the comm room door were also packed closer by the speedup (the script loop waits are game time)",
+      "result": "OK",
+      "decision": "",
+      "notes": ""
     }
   ],
   "decisions": [
