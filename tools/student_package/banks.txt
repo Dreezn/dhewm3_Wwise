@@ -1,0 +1,2 @@
+# User-defined SoundBanks to load when the game starts, one name per line, without .bnk.
+# Not needed for auto-defined SoundBanks (the Event folder): the game finds those by itself.

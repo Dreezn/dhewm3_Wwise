@@ -1679,10 +1679,10 @@
       "id": "S-143",
       "date": "2026-12-02",
       "phase": "Assignment",
-      "action": "User is happy with the flashlight (S-142: Good, make the package). Building the student package: packaging script in tools, zip in the git-ignored build folder, launchers and readme",
-      "result": "In progress",
+      "action": "User is happy with the flashlight (S-142: Good, make the package). Building the student package: packaging script in tools, zip in the git-ignored build folder, launchers and readme. Built: tools/make_student_package.py writes build/student_package/dhewm3_Wwise_student.zip (git-ignored, 52 files, 10.6 MB) from the current build: exe, base.dll, libraries, the Microsoft runtime files, the flashlight mod, an empty bank folder (game/base/wwise/Windows with banks.txt), README.txt, COPYING.txt, settings.bat (Doom 3 folder, flashlight key, radio filter: empty by default) and three launchers (with Wwise, Underground with Wwise, original sound). It stops on other file types or a license key. No Doom 3 data, audio, banks or Wwise project. The launchers refuse to start Wwise without Init.bnk (the game would silently play OpenAL) and turn the console on. Findings: (1) the exe links only AkVorbisDecoder: Wwise effects (RoomVerb, Parametric EQ and so on), source plug-ins and Opus do not work in game; the readme says so (Q-27). (2) Microsoft Defender on the user's managed PC (attack surface reduction rule C1DB55AB, advanced ransomware protection, set by the IT administrator) blocked the packaged exe from the scratchpad at 16:41; not bypassed, no further starts; managed school PCs may block it too. Tests: the unpacked package ran under OpenAL and under Wwise with a copied Init.bnk, 182 files in Event/ and Media (80 event banks loaded for mc_underground, 513 sounds without a bank stay silent) at 16:39, before the block, with the first launcher; the final launcher only as a dry run that prints the command (automatic Steam path, own path, key, radio filter) plus the two error messages. Attempts: first writing command not parsed by bash; launcher edits garbled by backslash handling twice, rewritten with the Write tool. Mistake: the tests deleted My Games/dhewm3/flashlight/dhewm.cfg (the settings of the mod folder); the game makes it again from base/dhewm.cfg. Not tested: a clean machine, a new Wwise project with its output set to the package, the exe from the final zip",
+      "result": "OK",
       "decision": "",
-      "notes": ""
+      "notes": "Q-27; IT exception or signing; licences before sharing"
     }
   ],
   "decisions": [
@@ -2398,5 +2398,12 @@
       "revisit": "Proceed gate changes"
     }
   ],
-  "questions": []
+  "questions": [
+    {
+      "id": "Q-27",
+      "question": "The game exe links no Wwise plug-ins except the Vorbis decoder, so a student's reverb, EQ, compressor, silence or Opus does not work in game (S-143). A (recommended): link the standard plug-ins that come with the SDK (about 20 libraries in CMakeLists.txt, their factory headers in snd_wwise_sdk.cpp; no game behaviour changes, larger exe). B: only RoomVerb, for the aux reverbs. C: none, students work without effects",
+      "status": "Open",
+      "answer": ""
+    }
+  ]
 }
