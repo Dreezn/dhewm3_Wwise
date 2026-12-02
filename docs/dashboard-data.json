@@ -1566,6 +1566,15 @@
       "result": "OK",
       "decision": "",
       "notes": "Icon fix waits for the user's approval"
+    },
+    {
+      "id": "S-131",
+      "date": "2026-12-02",
+      "phase": "Phase 6",
+      "action": "Game speed (S-130 item 1): user says it happens on the external display. Cause found in upstream dhewm3 (framework/Common.cpp idCommonLocal::Frame, unchanged by this project, same with both sound backends): with vsync on (r_swapInterval 1) and a display that reports about 60 Hz (GLimp_GetDisplayRefresh of the window's display), the engine starts a new game tic every frame and relies on vsync to hold 60 frames per second; if frames come faster (for example vsync not holding in a window on a multi-monitor desktop with another refresh rate), the game runs that much faster. Fits the one run that measured 1.8 to 2.4 times real time (S-130). Not yet confirmed on the external display; workaround r_swapInterval 0 (the engine's own 60 Hz tic clock); no engine change proposed",
+      "result": "Cause likely",
+      "decision": "",
+      "notes": "User check: on the external display, com_showFPS 1 above 60 means this cause; then +set r_swapInterval 0"
     }
   ],
   "decisions": [
