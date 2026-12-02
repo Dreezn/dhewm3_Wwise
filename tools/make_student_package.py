@@ -50,8 +50,7 @@ def main():
 
     for path in SRC.glob("*.bat"):
         put(top / path.name, path.read_text(encoding="ascii"))
-    effects = (SRC / "effects_none.txt").read_text(encoding="ascii").strip()
-    put(top / "README.txt", (SRC / "README.txt").read_text(encoding="ascii").replace("@EFFECTS@", effects))
+    put(top / "README.txt", (SRC / "README.txt").read_text(encoding="ascii"))
     put(top / "COPYING.txt", (ROOT / "dhewm3" / "COPYING.txt").read_text(encoding="utf-8", errors="replace"))
     put(game / "base" / "wwise" / "Windows" / "banks.txt", (SRC / "banks.txt").read_text(encoding="ascii"))
     shutil.copytree(ROOT / "mods" / "flashlight", game / "mods" / "flashlight",

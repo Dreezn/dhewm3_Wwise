@@ -1,4 +1,0 @@
-This version of the game only plays Wwise sounds without plug-ins. Do not use Wwise effects
-(RoomVerb, Parametric EQ, Compressor and so on) or source plug-ins (Silence, Tone Generator)
-yet: they do not work in the game. Use PCM, ADPCM or Vorbis as the conversion format.
-Volume, pitch, low-pass, high-pass, attenuations and containers do work.

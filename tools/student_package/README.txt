@@ -27,54 +27,38 @@ WHAT YOU NEED
 2. In Project Settings, SoundBanks tab:
    - Set the SoundBank output folder for Windows to this folder:
        <this package>\game\base\wwise\Windows
-     Init.bnk must end up directly in that folder, with "Event" and "Media" next to it.
-   - Turn on auto-defined SoundBanks, for all events.
-   - Turn on JSON metadata and the estimated duration. The game reads from them how long
-     your radio messages last.
-3. Make an event (see part 3) and generate the SoundBanks.
-4. Start "Play with Wwise.bat" or "Play Underground with Wwise.bat".
+     Init.bnk must end up directly in that folder.
+   - Turn on JSON metadata and the estimated duration. The game needs the .json file of
+     each SoundBank: without it the events in that bank do not play.
+3. Make your SoundBanks, add your events to them and generate.
+4. Write the names of your SoundBanks in game\base\wwise\Windows\banks.txt, one per line,
+   without .bnk. Init does not go in the list.
+5. Start "Play with Wwise.bat" or "Play Underground with Wwise.bat".
 
 Quit the game before you generate SoundBanks, and start it again after.
-
-Using your own (user-defined) SoundBanks instead? Write their names in
-game\base\wwise\Windows\banks.txt, one per line.
+As long as no SoundBanks are loaded, the game makes no sound.
 
 
-3. NAMING
-The game asks for a sound by its Doom name. Your event is Play_ plus that name:
-       Doom sound      player_rocket_explode
-       Wwise event     Play_player_rocket_explode
-Your assignment lists the events you need. A sound without an event stays silent, and
-the game goes on. Distances in Wwise are in metres.
-
-A few sounds loop in one place and play once in another. For those the game uses
-Play_<name>_Loop for the loop, if you made that event next to Play_<name>.
-
-The game sets these Game Parameters. Make them in your project, with exactly these
-names, if you want to use them:
-   RTPC_Volume          per sound   -96 to 24 dB   volume change by the level
-   RTPC_Fade            per sound   -96 to 0 dB    fades
-   RTPC_Spatialization  per sound   0 to 100       0 = no panning
-   RTPC_SoundClass0 to RTPC_SoundClass3
-                        global      -96 to 0 dB    fades in cutscenes and menus
-   RTPC_MasterVolume    global      -96 to 12 dB   the volume slider in the menu
-Without RTPC_MasterVolume on your master bus, the volume slider does nothing.
-
-The mounted flashlight has two events for you to design:
-   Play_mounted_flashlight_on    Play_mounted_flashlight_off
+3. MASTER VOLUME
+The volume slider in the game menu sends one Game Parameter. Make it in your project with
+exactly this name and range, and use it on the volume of your master bus:
+   RTPC_MasterVolume    -96 to 12 dB
+Without it the slider does nothing.
 
 
-4. EFFECTS AND PLUG-INS
-@EFFECTS@
+4. EFFECTS AND ENCODING
+The effects and source plug-ins that come with Wwise work in the game, such as RoomVerb,
+Parametric EQ, Compressor, Delay, Silence, Sine and Tone Generator. The exception is Audio
+Input. Plug-ins you install or buy separately do not work.
+Conversion formats: PCM, ADPCM, Vorbis and Opus.
 
 
 5. IN THE GAME
    L           mounted flashlight on and off (change the key in settings.bat)
    F8          saves, then restarts the game at the same spot with the other sound
                engine: compare your sounds with the originals
-   Shift+Esc   opens the console. Useful commands:
+   Shift+Esc   opens the console. Useful command:
                  wwise_missing   the sounds that had no event
-                 wwise_banks     which event banks are loaded
    To profile the running game, use Remote > Connect to Platform in Wwise.
 
 Savegames: this package keeps its own, in Documents\My Games\dhewm3\flashlight. Savegames
@@ -82,11 +66,9 @@ from a normal Doom 3 do not show up.
 
 
 6. IF SOMETHING IS WRONG
-- "There are no SoundBanks yet": Init.bnk is not in game\base\wwise\Windows. Check the
-  output folder in Wwise and generate again.
-- You hear the original sounds with Wwise: the banks could not be loaded. Check your
-  Wwise version.
-- One sound is silent: run wwise_missing in the console and compare the name with yours.
+- No sound at all with Wwise: check that Init.bnk is in game\base\wwise\Windows, that your
+  SoundBanks are listed in banks.txt, and that you use Wwise 2024.1.18.
+- One sound is silent: run wwise_missing in the console.
 - The game runs too fast: start it with a launcher from this folder. They turn off vsync,
   which causes this on fast displays.
 

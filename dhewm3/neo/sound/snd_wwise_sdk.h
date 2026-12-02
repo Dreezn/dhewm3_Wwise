@@ -20,10 +20,11 @@ namespace WwiseSDK {
 	typedef void (*LogFunc)( const char * text, bool isError );
 	void	SetLogFunc( LogFunc func );
 	// Starts memory manager, stream manager (SDK default file I/O) and sound engine.
-	// On failure returns false, with failedStage (1 memory, 2 stream, 3 I/O, 4 engine, 5 bank load)
-	// and akResult set to the SDK result code. outputDeviceID 0 = default output device. Stage 5 is loading Init.bnk.
+	// On failure returns false, with failedStage (1 memory, 2 stream, 3 I/O, 4 engine, 5 bank folder)
+	// and akResult set to the SDK result code. outputDeviceID 0 = default output device.
+	// initBankResult: the SDK result code of loading Init.bnk. Without it the engine runs, silent (D-082).
 	// Content banks are loaded afterwards with LoadBank (the provider reads the bank list).
-	bool	Start( int * failedStage, int * akResult, unsigned int outputDeviceID );
+	bool	Start( int * failedStage, int * akResult, int * initBankResult, unsigned int outputDeviceID );
 	// Loads a bank file from base/wwise/Windows/ (for example "weapons.bnk"). Returns the SDK result code.
 	int		LoadBank( const char * bankFile );
 	// Loads or unloads the auto-defined bank of one event (Event/<event>.bnk, its media from Media/). D-064.

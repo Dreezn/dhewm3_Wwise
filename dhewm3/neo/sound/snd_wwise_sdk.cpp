@@ -18,8 +18,9 @@ The SDK's default file I/O is taken from the user's installed SDK
 #include <AK/SoundEngine/Common/AkQueryParameters.h>
 #include <AK/Comm/AkCommunication.h>
 // Static plug-ins: including a factory header registers the plug-in with the sound engine
-// (Wwise convention). Vorbis decodes the content banks (D-055).
-#include <AK/Plugin/AkVorbisDecoderFactory.h>
+// (Wwise convention). AllPluginsFactories.h: the standard effects, sources, Vorbis and Opus, so the
+// projects of students can use them (D-081). Their libraries are in CMakeLists.txt.
+#include <AK/Plugin/AllPluginsFactories.h>
 
 #include <objbase.h>
 #include <AK/Tools/Common/AkMonitorError.h>
@@ -113,7 +114,7 @@ static void MixTapCallback( AkAudioBuffer & buffer, AkOutputDeviceID, void * ) {
 
 namespace WwiseSDK {
 
-bool Start( int * failedStage, int * akResult, unsigned int outputDeviceID ) {
+bool Start( int * failedStage, int * akResult, int * initBankResult, unsigned int outputDeviceID ) {
 	if ( wwiseStarted ) {
 		return true;
 	}
@@ -183,8 +184,9 @@ bool Start( int * failedStage, int * akResult, unsigned int outputDeviceID ) {
 
 	// Banks are read from base/wwise/Windows/ (relative to the game folder).
 	// The bank files come from the Wwise project (wwise/dhewm3_Audio), not from the repo.
+	// The path is kept when the folder does not exist: no banks, so no sound (D-082).
 	res = wwiseLowLevelIO.SetBasePath( L"base/wwise/Windows/" );
-	if ( res != AK_Success ) {
+	if ( res != AK_Success && res != AK_PathNotFound ) {
 		*failedStage = 5;
 		*akResult = (int)res;
 		AK::SoundEngine::Term();
@@ -194,18 +196,10 @@ bool Start( int * failedStage, int * akResult, unsigned int outputDeviceID ) {
 		return false;
 	}
 
-	// Init.bnk is required (project settings, buses, audio devices).
+	// Init.bnk holds the project settings, buses and audio devices. Without it the engine runs on and
+	// makes no sound (D-082); the caller warns.
 	AkBankID initBankID = 0;
-	res = AK::SoundEngine::LoadBank( "Init.bnk", initBankID );
-	if ( res != AK_Success ) {
-		*failedStage = 5;
-		*akResult = (int)res;
-		AK::SoundEngine::Term();
-		wwiseLowLevelIO.Term();
-		AK::IAkStreamMgr::Get()->Destroy();
-		AK::MemoryMgr::Term();
-		return false;
-	}
+	*initBankResult = (int)AK::SoundEngine::LoadBank( "Init.bnk", initBankID );
 	// The content banks are loaded by the caller (LoadBank), from the bank list next to the banks.
 
 	// One listener game object, set as the default listener for every emitter.

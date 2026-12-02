@@ -17,14 +17,6 @@ echo It is the folder that holds "base" with pak000.pk4. The BFG Edition does no
 pause
 exit /b 1
 :found
-if not "%1"=="wwise" goto start
-if exist "game\base\wwise\Windows\Init.bnk" goto start
-echo There are no SoundBanks yet: no Init.bnk in game\base\wwise\Windows.
-echo Generate your SoundBanks first, see README.txt. Without them the game
-echo would play its original sounds.
-pause
-exit /b 1
-:start
 set "MODS=%CD%\game\mods"
 set "MODS=%MODS:\=/%"
 set "DOOM3=%DOOM3:\=/%"

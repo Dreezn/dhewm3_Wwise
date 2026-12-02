@@ -540,7 +540,8 @@ bool idSoundSystemWwise::Start( void ) {
 	WwiseSDK::SetLogFunc( WwiseLog );
 	int stage = 0;
 	int result = 0;
-	if ( !WwiseSDK::Start( &stage, &result, (unsigned int)s_wwiseDevice.GetInteger() ) ) {
+	int initBank = WwiseSDK::RESULT_SUCCESS;
+	if ( !WwiseSDK::Start( &stage, &result, &initBank, (unsigned int)s_wwiseDevice.GetInteger() ) ) {
 		common->Warning( "Wwise: engine failed to start at stage %d (AKRESULT %d)", stage, result );
 		return false;
 	}
@@ -548,6 +549,10 @@ bool idSoundSystemWwise::Start( void ) {
 	int major = 0, minor = 0, subminor = 0, build = 0;
 	WwiseSDK::Version( &major, &minor, &subminor, &build );
 	common->Printf( "Wwise %d.%d.%d (build %d) engine started\n", major, minor, subminor, build );
+	if ( initBank != WwiseSDK::RESULT_SUCCESS ) {
+		// no fallback to OpenAL: no banks means no sound (D-082)
+		common->Warning( "Wwise: could not load base/wwise/Windows/Init.bnk (AKRESULT %d): the game makes no sound", initBank );
+	}
 	LoadContentBanks();
 	LoadResidentBanks();
 	// Looping variants of shaders the game also plays without loop (D-068): Event/<event>_Loop.bnk next

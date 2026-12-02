@@ -216,6 +216,35 @@ if(WWISE_ROOT)
 		"${WWISE_LIB_DIR}/CommunicationCentral.lib"
 		"${WWISE_LIB_DIR}/AkVorbisDecoder.lib"
 	)
+	# The standard plug-ins (D-081), registered by the factory headers in snd_wwise_sdk.cpp
+	foreach(_AK_PLUGIN
+		AkOpusDecoder
+		Ak3DAudioBedMixerFX
+		AkCompressorFX
+		AkDelayFX
+		AkExpanderFX
+		AkFlangerFX
+		AkGainFX
+		AkGuitarDistortionFX
+		AkHarmonizerFX
+		AkMatrixReverbFX
+		AkMeterFX
+		AkParametricEQFX
+		AkPeakLimiterFX
+		AkPitchShifterFX
+		AkRecorderFX
+		AkRoomVerbFX
+		AkStereoDelayFX
+		AkTimeStretchFX
+		AkTremoloFX
+		AkAudioInputSource
+		AkSilenceSource
+		AkSineSource
+		AkSynthOneSource
+		AkToneSource
+	)
+		list(APPEND WWISE_LIBS "${WWISE_LIB_DIR}/${_AK_PLUGIN}.lib")
+	endforeach()
 	# SDK default file I/O (from the installed SDK; nothing is copied into the repo)
 	set(WWISE_SAMPLES "${WWISE_ROOT}/SDK/samples/SoundEngine")
 	set(WWISE_IO_SRC
