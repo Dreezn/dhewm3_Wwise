@@ -1665,6 +1665,15 @@
       "result": "OK",
       "decision": "",
       "notes": "Proposal waits for the user's approval"
+    },
+    {
+      "id": "S-142",
+      "date": "2026-12-02",
+      "phase": "Assignment",
+      "action": "User approved the flashlight mod with sounds (D-080). Building mods/flashlight and testing it in game",
+      "result": "In progress",
+      "decision": "D-080",
+      "notes": ""
     }
   ],
   "decisions": [
@@ -1883,6 +1892,15 @@
       "reason": "Game timing (chains, script waits) independent of the student's Wwise project, with freedom for radio calls (S-135 to S-137); sounds of freed emitters no longer move to a new owner or get stopped by it",
       "status": "Accepted (user: 'Yes, build it')",
       "revisit": "Lengths match OpenAL for one-shots, loops and random shaders; radio uses the event length; an explosion tail keeps playing where it started"
+    },
+    {
+      "id": "D-080",
+      "date": "2026-12-02",
+      "category": "Assignment",
+      "decision": "Mounted flashlight as a data-only mod (folder mods/flashlight, fs_game flashlight): toggled with a key on _button5, on and off sounds through new sound shaders; no HUD, battery or Game Parameter. Own files only: no id file replaced or copied, no game code changed",
+      "reason": "Helps squeamish students and keeps the game code clean; new sounds give students events to design (S-139 to S-141)",
+      "status": "Accepted (user: yes, build it)",
+      "revisit": "In game test: light follows the view, toggles, survives save and load, off in cutscenes, both engines"
     },
     {
       "id": "D-001",
