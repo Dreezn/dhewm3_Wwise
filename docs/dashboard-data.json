@@ -1823,8 +1823,8 @@
       "id": "S-159",
       "date": "2026-12-02",
       "phase": "Assignment",
-      "action": "User: yes, prepare the map copy for DarkRadiant (D-088). Writing the tool on course, making the working copy, testing in game. The other edits (door, bridge, pit, end screen) come later",
-      "result": "In progress",
+      "action": "User: yes, prepare the map copy for DarkRadiant (D-088). Done on course: tools/course_map.py (prepare, check, merge) and the working copy level/mc_underground.map (id content, local only). Tool tests: an unchanged copy and one rewritten by a simulated editor both give id's map back byte for byte; 303 speakers removed, a key changed, a speaker added: taken over, brushes unchanged. Game tests (scratch copy of the mod, mc_underground, invasion relay triggered): the copy loads, no out of date message for .cm and .aas. FAILED first: with all speakers deleted, after_invasion and canister_mover ended with 'Entity not found for event trigger'. So a speaker that the level script or a key names stays, without s_shader (silent): 79 of 303. A first rule was too broad (291), then exact. With 224 deleted and 79 silent the warnings are the same as with the unchanged copy, also after calling airlock1_activate, airlock2_activate, postinvasion_spooky01 and crane_drop from the console (no error; what they did was not looked at). Not tested: monsters walking, a full walk, a file saved by DarkRadiant. The user installed DarkRadiant 3.9.0 meanwhile and asked for Mod and Mod Base: leave empty (answer not tried here). The local branch course has no upstream any more. The other edits (door, bridge, pit, end screen) come later",
+      "result": "OK",
       "decision": "D-088",
       "notes": ""
     }
