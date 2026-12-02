@@ -1535,10 +1535,10 @@
       "id": "S-127",
       "date": "2026-12-02",
       "phase": "Phase 6",
-      "action": "User asked how to fix screen shake and approved the proposal (D-077): keep the shakes of emitters freed on explosion in the world. Implementing",
-      "result": "In progress",
+      "action": "User asked how to fix screen shake and approved the proposal (D-077): keep the shakes of emitters freed on explosion in the world. Implemented (build p71; p70 failed on a heredoc that turned \\n into newlines in three Printf strings): the level sound struct and the span and shake math are shared (wwiseLevelSound_t, static LevelSpan and FindLevel); a non-immediate Free hands the level sounds with shakes to idSoundWorldWwise::AdoptShakes (at most 32 groups); CurrentShakeAmplitudeForPosition adds each group like an emitter and drops it when empty; cleared on StopAllSounds and ClearAllSoundEmitters (map start, savegame load). New `wwise_test shake [<shader> [distance]]` starts a shader on a spare emitter in front of the listener and frees it at once, then prints the kept shakes. Test (LightTest save, Wwise): player_rocket_explode at 100 units: 1.267 at the start, 1.452 at 250 ms, 0.273 at 966 ms, gone at 3.2 s; barrel_explosions at 1000 units: 0.071, then 0.053 at 366 ms, gone at 3.9 s. Hand check with OpenAL's formula: rocket 2.54 m (inside minDistance 10), 2^(4/6) x 31807 -> atan(1.541) / 45 deg = 1.267; barrel 25.4 m, frac 0.32 squared (s_quadraticFalloff 1) x 0.2 shakes x 2^(4/6) x 56163 -> 0.071. No new warnings",
+      "result": "OK",
       "decision": "D-077",
-      "notes": ""
+      "notes": "User check: fire a rocket at a nearby wall under Wwise and OpenAL and compare the view shake"
     }
   ],
   "decisions": [

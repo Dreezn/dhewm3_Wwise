@@ -437,6 +437,24 @@ static void Wwise_Test_f( const idCmdArgs &args ) {
 		// wwise_test emitter <index>: whether that emitter of the playing world still plays (loop tests, S-117)
 		idSoundEmitter *emitter = world->EmitterForIndex( (int)a );
 		common->Printf( "wwise_test emitter %d: %s\n", (int)a, emitter == NULL ? "no such emitter" : ( emitter->CurrentlyPlaying() ? "playing" : "silent" ) );
+	} else if ( !idStr::Icmp( what, "shake" ) ) {
+		// wwise_test shake [<shader> [distance]]: starts the shader on a spare emitter that far (default 100)
+		// in front of the listener and frees it at once, as an exploding projectile does (D-077);
+		// then prints the kept shakes of freed emitters and the shake at the listener
+		if ( args.Argc() > 2 ) {
+			const idSoundShader *shader = declManager->FindSound( args.Argv( 2 ), false );
+			if ( shader == NULL ) {
+				common->Printf( "wwise_test shake: no sound shader %s\n", args.Argv( 2 ) );
+				return;
+			}
+			const float distance = args.Argc() > 3 ? b : 100.0f;
+			idSoundEmitter *emitter = world->AllocSoundEmitter();
+			emitter->UpdateEmitter( world->ListenerOrigin() + world->ListenerAxis()[0] * distance, 0, NULL );
+			emitter->StartSound( shader, SCHANNEL_ANY, 0.0f, 0, false );
+			emitter->Free( false );
+		}
+		world->PrintFreedShakes();
+		common->Printf( "  shake at the listener %.3f\n", world->CurrentShakeAmplitudeForPosition( 0, world->ListenerOrigin() ) );
 	} else if ( !idStr::Icmp( what, "amplitude" ) ) {
 		// wwise_test amplitude [index | -radius]: the level of one emitter, or of every emitter with
 		// level sounds within radius (default 256) of the listener; then the screen shake (section 8.12)

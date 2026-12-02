@@ -80,6 +80,17 @@ void idSoundEmitterWwise::Free( bool immediate ) {
 		for ( int i = 0; i < playing.Num(); i++ ) {
 			world->AdoptPlaying( playing[i].playingID );
 		}
+		// OpenAL keeps the freed emitter until its sounds end, so their shakes still count (D-077).
+		// The level sounds without shakes only served this emitter's light.
+		idList<wwiseLevelSound_t> shakes;
+		for ( int i = 0; i < levelSounds.Num(); i++ ) {
+			if ( levelSounds[i].parms.shakes > 0.0f ) {
+				shakes.Append( levelSounds[i] );
+			}
+		}
+		if ( shakes.Num() > 0 ) {
+			world->AdoptShakes( origin, shakes );
+		}
 	}
 	playing.Clear();
 	levelSounds.Clear();
@@ -643,7 +654,7 @@ static float LevelFromSpan( float span ) {
 	return idMath::ATan( span / 32767.0f ) / DEG2RAD( 45.0f );
 }
 
-int idSoundEmitterWwise::LevelSpan( levelSound_t &sound, int nowMsec, bool *ended ) const {
+int idSoundEmitterWwise::LevelSpan( wwiseLevelSound_t &sound, int nowMsec, bool *ended ) {
 	*ended = false;
 	if ( sound.parms.soundShaderFlags & SSF_NO_FLICKER ) {
 		return 65534;		// OpenAL fills the buffer with +-32767
@@ -682,8 +693,7 @@ int idSoundEmitterWwise::LevelSpan( levelSound_t &sound, int nowMsec, bool *ende
 	return window >= 0 ? curve->spans[window] : 0;
 }
 
-float idSoundEmitterWwise::FindLevel( const idVec3 *listenerPos ) {
-	const int now = world->GameMsec();
+float idSoundEmitterWwise::FindLevel( idList<wwiseLevelSound_t> &levelSounds, const idVec3 &origin, const idVec3 *listenerPos, int now ) {
 	float dlen = 1.0f;
 	if ( listenerPos != NULL ) {
 		dlen = ( origin - *listenerPos ).Length() * DOOM_TO_METERS;
@@ -691,7 +701,7 @@ float idSoundEmitterWwise::FindLevel( const idVec3 *listenerPos ) {
 	float sum = 0.0f;
 	bool any = false;
 	for ( int i = levelSounds.Num() - 1; i >= 0; i-- ) {
-		levelSound_t &sound = levelSounds[i];
+		wwiseLevelSound_t &sound = levelSounds[i];
 		const soundShaderParms_t &p = sound.parms;
 		float volume = 1.0f;
 		if ( listenerPos != NULL ) {
@@ -740,7 +750,7 @@ float idSoundEmitterWwise::CurrentAmplitude( void ) {
 		return ampValue;
 	}
 	ampMsec = now;
-	ampValue = FindLevel( NULL );
+	ampValue = FindLevel( levelSounds, origin, NULL, now );
 	return ampValue;
 }
 
@@ -748,7 +758,7 @@ float idSoundEmitterWwise::ShakeAmplitude( const idVec3 &listenerPos ) {
 	if ( levelSounds.Num() == 0 ) {
 		return 0.0f;
 	}
-	return FindLevel( &listenerPos );
+	return FindLevel( levelSounds, origin, &listenerPos, world->GameMsec() );
 }
 
 void idSoundEmitterWwise::PrintLevel( void ) {

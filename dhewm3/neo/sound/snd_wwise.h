@@ -37,6 +37,28 @@ struct wwiseLevelCurve_t {
 	int					length44k;			// the sample's length in 44.1 kHz samples, as OpenAL counts it
 };
 
+// What OpenAL would measure of one started sound (section 8.12, D-075): kept apart from the
+// Wwise playing IDs so the level does not depend on the Wwise project (a missing event, or a
+// Wwise source shorter or longer than the original).
+struct wwiseLevelSound_t {
+	int					channel;
+	const idSoundShader *shader;
+	soundShaderParms_t	parms;				// merged, changed by ModifySound
+	float				diversity;
+	int					startMsec;			// world game time of the start (minus the saved play position)
+	bool				posted;				// Wwise plays it (false: no event, or not posted)
+	bool				resolved;			// the curves below were looked up
+	const wwiseLevelCurve_t *first;		// the lead-in, or the entry chosen from the diversity
+	const wwiseLevelCurve_t *loop;		// entries[0], looped after the first one
+};
+
+// The level sounds with shakes of an emitter freed while they play (D-077). OpenAL keeps a freed
+// emitter until its sounds end, and its shakes still count; the Wwise world keeps these instead.
+struct wwiseFreedShakes_t {
+	idVec3				origin;				// the emitter's position when it was freed
+	idList<wwiseLevelSound_t> sounds;
+};
+
 /*
 ===================================================================================
 
@@ -192,26 +214,14 @@ public:
 	void					PrintLevel( void );
 	int						NumLevelSounds( void ) const { return levelSounds.Num(); }
 
-private:
-	// What OpenAL would measure for a light (section 8.12, D-075): one entry per sound started,
-	// kept apart from the Wwise playing IDs so the level does not depend on the Wwise project
-	// (a missing event, or a Wwise source shorter or longer than the original).
-	struct levelSound_t {
-		int					channel;
-		const idSoundShader *shader;
-		soundShaderParms_t	parms;				// merged, changed by ModifySound
-		float				diversity;
-		int					startMsec;			// world game time of the start (minus the saved play position)
-		bool				posted;				// Wwise plays it (false: no event, or not posted)
-		bool				resolved;			// the curves below were looked up
-		const wwiseLevelCurve_t *first;	// the lead-in, or the entry chosen from the diversity
-		const wwiseLevelCurve_t *loop;	// entries[0], looped after the first one
-	};
 	// The span (0..65534) of one level sound at a game time; *ended: a one-shot past its end.
-	int						LevelSpan( levelSound_t &sound, int nowMsec, bool *ended ) const;
-	// OpenAL's FindAmplitude over the level sounds: listenerPos NULL for a light (raw level),
-	// else the shake (volume, distance, shakes; shakes-only sounds).
-	float					FindLevel( const idVec3 *listenerPos );
+	static int				LevelSpan( wwiseLevelSound_t &sound, int nowMsec, bool *ended );
+	// OpenAL's FindAmplitude over level sounds at an emitter position: listenerPos NULL for a light
+	// (raw level), else the shake (volume, distance, shakes; shakes-only sounds). Removes ended one-shots.
+	static float			FindLevel( idList<wwiseLevelSound_t> &sounds, const idVec3 &origin, const idVec3 *listenerPos, int nowMsec );
+
+private:
+	typedef wwiseLevelSound_t levelSound_t;
 
 	idList<levelSound_t>	levelSounds;
 	int						ampMsec;			// cached CurrentAmplitude: game time of the value (-1: none)
@@ -310,6 +320,11 @@ public:
 	void					ApplyListener( void ) const;
 	// Keeps the playing IDs of a freed emitter whose sounds play on, so Pause still reaches them.
 	void					AdoptPlaying( unsigned int playingID );
+	// Keeps the level sounds with shakes of a freed emitter for the screen shake (D-077).
+	void					AdoptShakes( const idVec3 &origin, const idList<wwiseLevelSound_t> &sounds );
+	// wwise_test shake: the kept shakes of freed emitters.
+	void					PrintFreedShakes( void );
+	static const int		MAX_FREED_SHAKES = 32;
 	// Sends the slow motion pitch (RTPC_Slowmo) for the current slowmo state.
 	void					ApplySlowmo( void ) const;
 	// OpenAL only mixes the playing world: a world that is not the playing one has its sounds
@@ -337,6 +352,7 @@ private:
 	idList<idSoundEmitterWwise *> emitters;		// index 0 is always NULL, as in idSoundWorldLocal
 	idSoundEmitterWwise *	localSound;			// PlayShaderDirectly (menu and GUI sounds)
 	idList<unsigned int>	orphanIDs;			// sounds of freed emitters that may still play
+	idList<wwiseFreedShakes_t> freedShakes;		// shakes of freed emitters, oldest first (D-077)
 	idVec3					listenerOrigin;
 	idMat3					listenerAxis;
 	int						listenerId;

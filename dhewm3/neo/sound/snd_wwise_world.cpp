@@ -102,6 +102,35 @@ void idSoundWorldWwise::ClearAllSoundEmitters( void ) {
 	}
 	localSound = NULL;		// as idSoundWorldLocal::ClearAllSoundEmitters
 	orphanIDs.Clear();
+	freedShakes.Clear();
+}
+
+void idSoundWorldWwise::AdoptShakes( const idVec3 &origin, const idList<wwiseLevelSound_t> &sounds ) {
+	if ( freedShakes.Num() >= MAX_FREED_SHAKES ) {
+		freedShakes.RemoveIndex( 0 );
+	}
+	wwiseFreedShakes_t &group = freedShakes.Alloc();
+	group.origin = origin;
+	group.sounds = sounds;
+}
+
+void idSoundWorldWwise::PrintFreedShakes( void ) {
+	const int now = gameMsec;
+	common->Printf( "  %d freed emitter(s) with shakes at game time %d ms\n", freedShakes.Num(), now );
+	for ( int g = 0; g < freedShakes.Num(); g++ ) {
+		wwiseFreedShakes_t &group = freedShakes[g];
+		const float shake = idSoundEmitterWwise::FindLevel( group.sounds, group.origin, &listenerOrigin, now );
+		common->Printf( "  at ( %.0f %.0f %.0f ), %.0f units: shake %.3f\n", group.origin.x, group.origin.y, group.origin.z,
+			( group.origin - listenerOrigin ).Length(), shake );
+		for ( int i = 0; i < group.sounds.Num(); i++ ) {
+			wwiseLevelSound_t &sound = group.sounds[i];
+			bool ended = false;
+			const int span = idSoundEmitterWwise::LevelSpan( sound, now, &ended );
+			common->Printf( "    %s: %d ms in, span %d, volume %.1f dB, shakes %.2f, distance %.1f..%.1f m, first %d samples%s\n",
+				sound.shader ? sound.shader->GetName() : "?", now - sound.startMsec, span, sound.parms.volume, sound.parms.shakes,
+				sound.parms.minDistance, sound.parms.maxDistance, sound.first ? sound.first->length44k : -1, ended ? ", ended" : "" );
+		}
+	}
 }
 
 void idSoundWorldWwise::AdoptPlaying( unsigned int playingID ) {
@@ -115,6 +144,7 @@ void idSoundWorldWwise::StopAllSounds( void ) {
 	for ( int i = 1; i < emitters.Num(); i++ ) {
 		emitters[i]->StopSound( SCHANNEL_ANY );
 	}
+	freedShakes.Clear();
 }
 
 idSoundEmitter * idSoundWorldWwise::AllocSoundEmitter( void ) {
@@ -149,6 +179,13 @@ float idSoundWorldWwise::CurrentShakeAmplitudeForPosition( const int time, const
 	for ( int i = 1; i < emitters.Num(); i++ ) {
 		if ( emitters[i] != NULL ) {
 			amp += emitters[i]->ShakeAmplitude( listenerPosition );
+		}
+	}
+	// freed emitters whose sounds still play, each counted like an emitter (D-077)
+	for ( int g = freedShakes.Num() - 1; g >= 0; g-- ) {
+		amp += idSoundEmitterWwise::FindLevel( freedShakes[g].sounds, freedShakes[g].origin, &listenerPosition, gameMsec );
+		if ( freedShakes[g].sounds.Num() == 0 ) {
+			freedShakes.RemoveIndex( g );
 		}
 	}
 	return amp;
