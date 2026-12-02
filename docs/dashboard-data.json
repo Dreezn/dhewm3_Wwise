@@ -1719,6 +1719,15 @@
       "result": "OK",
       "decision": "",
       "notes": "Q-31, Q-32"
+    },
+    {
+      "id": "S-148",
+      "date": "2026-12-02",
+      "phase": "Assignment",
+      "action": "User: make a copy for the features; zone design approved (D-083, D-084). Making the course branch and folder, then the first step: measuring which texture the player's feet touch",
+      "result": "In progress",
+      "decision": "D-083, D-084",
+      "notes": ""
     }
   ],
   "decisions": [
@@ -1964,6 +1973,24 @@
       "reason": "Students start from an empty project: silence is the correct start, the rest is theirs to find out or is in the event list",
       "status": "Accepted (user)",
       "revisit": "The course changes"
+    },
+    {
+      "id": "D-083",
+      "date": "2026-12-02",
+      "category": "Assignment",
+      "decision": "The course features live in a separate copy: git branch `course`, own folder dhewm3-CLAUDE-course next to this one, own build folder (exception to one build folder). `main` stays close to vanilla; its fixes are merged into `course`; notes and dashboard stay on `main`",
+      "reason": "The user wants the vanilla-like version intact",
+      "status": "Accepted (user)",
+      "revisit": "Upkeep of two branches becomes a burden"
+    },
+    {
+      "id": "D-084",
+      "date": "2026-12-02",
+      "category": "Assignment",
+      "decision": "Zone design of section 8.13 (second draft): 4 global parameters 0 to 1 by the player's distance through openings, closed doors block, one maximum distance per zone. With it the settled points: footstep Switch by texture, inside/outside State, alive/dead State",
+      "reason": "Reverb zones that blend, Wwise 101 game syncs",
+      "status": "Accepted (user)",
+      "revisit": "The blend does not sound right in the map"
     },
     {
       "id": "D-001",
@@ -2452,18 +2479,5 @@
       "revisit": "Proceed gate changes"
     }
   ],
-  "questions": [
-    {
-      "id": "Q-31",
-      "question": "Separate copy for the course changes (section 8.13): A (recommended): git branch `course` in its own folder and build folder (exception to one build folder). B: one copy of the code, the new syncs on only with the course tables",
-      "status": "Open",
-      "answer": ""
-    },
-    {
-      "id": "Q-32",
-      "question": "Zone parameters (section 8.13): approve the design: 4 global parameters 0 to 1 by the player's distance through openings, closed doors block, one maximum distance per zone (draft 10 m)",
-      "status": "Open",
-      "answer": ""
-    }
-  ]
+  "questions": []
 }
