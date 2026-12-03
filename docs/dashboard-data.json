@@ -1926,6 +1926,15 @@
       "result": "OK, definitions missing",
       "decision": "D-088",
       "notes": "Q-38, Q-39"
+    },
+    {
+      "id": "S-171",
+      "date": "2026-12-03",
+      "phase": "Assignment",
+      "action": "User: the bridge names are fixed, build both (definitions for own sound names, silencing of the imp door). Building in tools/course_map.py on course",
+      "result": "In progress",
+      "decision": "D-089",
+      "notes": ""
     }
   ],
   "decisions": [
@@ -2225,6 +2234,15 @@
       "reason": "The user wants to remove emitters by hand; the brushes must stay unchanged",
       "status": "Accepted (user: yes, prepare it)",
       "revisit": "The tool cannot take over the changes the user wants"
+    },
+    {
+      "id": "D-089",
+      "date": "2026-12-03",
+      "category": "Assignment",
+      "decision": "merge writes a sound definition for every own name typed in s_shader, based on the sound id had there (Q-38), and silences the 8 animation sounds of the imp door itself when imp_door_scare_speaker is in the level (Q-39; no word none to type)",
+      "reason": "Missing events of own names must be visible to the students; one timed sound for the sequence",
+      "status": "Accepted (user: build both)",
+      "revisit": "More sequences need silencing"
     },
     {
       "id": "D-001",
@@ -2735,18 +2753,6 @@
     {
       "id": "Q-37",
       "question": "Events: which speaker events leave the assignment (build/underground_events.csv); remove their speakers from the game (B, recommended) or only leave the list (A)?",
-      "status": "Open",
-      "answer": ""
-    },
-    {
-      "id": "Q-38",
-      "question": "Own sound names (section 8.14): the user types them in s_shader in DarkRadiant (S-166). Approve that merge writes a definition for every name id does not define, based on the shader id had on that speaker?",
-      "status": "Open",
-      "answer": ""
-    },
-    {
-      "id": "Q-39",
-      "question": "Timed sequences as one sound (S-169): approve that merge turns the word none in a snd_ key of an entity into an empty value, so one placed speaker can replace the sounds in an animation?",
       "status": "Open",
       "answer": ""
     }
