@@ -1917,6 +1917,15 @@
       "result": "OK",
       "decision": "D-088",
       "notes": "Q-39"
+    },
+    {
+      "id": "S-170",
+      "date": "2026-12-03",
+      "phase": "Assignment",
+      "action": "User: try a merge. First merge of the save of 01:02 into the mod of the course copy (git-ignored): 159 report lines, 1 problem (comm_zombie stays). Run in game in a scratch copy of the mod: loads, no out of date message, no warnings that an earlier run of the level copy did not have, invasion relay and imp door started. All own names that started (21 in this run, with imp_door_scare) are reported as map data error, because merge does not write definitions yet (Q-38); wwise_missing counts 22, with guisounds of id itself. The imp door plays imp_door_scare and still its 8 own sounds (Q-39 not built). Not tested: a walk through the level, monsters, the bridge panel itself",
+      "result": "OK, definitions missing",
+      "decision": "D-088",
+      "notes": "Q-38, Q-39"
     }
   ],
   "decisions": [
