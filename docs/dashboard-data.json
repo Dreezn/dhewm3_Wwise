@@ -1931,10 +1931,10 @@
       "id": "S-171",
       "date": "2026-12-03",
       "phase": "Assignment",
-      "action": "User: the bridge names are fixed, build both (definitions for own sound names, silencing of the imp door). Building in tools/course_map.py on course",
-      "result": "In progress",
+      "action": "User: the bridge names are fixed, build both (definitions for own sound names, silencing of the imp door). Built in tools/course_map.py (course, local): mods/flashlight/sound/course_names.sndshd (git-ignored) and the silenced imp door. Save of 01:07 merged into the mod: 32 own names, 1 problem (comm_zombie). Tool checked with the earlier tests and with bad names. In game (scratch copy of the mod): the own names that started are now listed by wwise_missing as missing events with their original length; the imp door plays only Play_imp_door_scare (8 known console warnings). Found: s_drawSounds 1 shows \"(no event)\" only for sounds at the player; a placed speaker without an event is not drawn at all. The claim in S-162 and to the user that a definition makes them visible there was wrong for placed speakers (wwise_missing and the console do show them). The scene capture takes only posted events too (code read), so a new recording lacks the own names until a bank has them (Q-40). A first overlay test switched s_drawSounds on too late and was repeated. Not tested: a walk, monsters",
+      "result": "OK",
       "decision": "D-089",
-      "notes": ""
+      "notes": "Q-40"
     }
   ],
   "decisions": [
@@ -2753,6 +2753,12 @@
     {
       "id": "Q-37",
       "question": "Events: which speaker events leave the assignment (build/underground_events.csv); remove their speakers from the game (B, recommended) or only leave the list (A)?",
+      "status": "Open",
+      "answer": ""
+    },
+    {
+      "id": "Q-40",
+      "question": "Missing events of placed speakers (S-171): approve that s_drawSounds 1 also draws them in the level, in orange with \"(no event)\", and that the scene capture lists them?",
       "status": "Open",
       "answer": ""
     }
