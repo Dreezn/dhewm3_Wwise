@@ -1935,6 +1935,15 @@
       "result": "OK",
       "decision": "D-089",
       "notes": "Q-40"
+    },
+    {
+      "id": "S-172",
+      "date": "2026-12-03",
+      "phase": "Assignment",
+      "action": "Building D-090 on course",
+      "result": "In progress",
+      "decision": "D-090",
+      "notes": ""
     }
   ],
   "decisions": [
@@ -2243,6 +2252,15 @@
       "reason": "Missing events of own names must be visible to the students; one timed sound for the sequence",
       "status": "Accepted (user: build both)",
       "revisit": "More sequences need silencing"
+    },
+    {
+      "id": "D-090",
+      "date": "2026-12-03",
+      "category": "Assignment",
+      "decision": "s_drawSounds 1 also draws placed sounds without an event, in orange with \"(no event)\", and the scene capture lists them (Q-40); course only",
+      "reason": "Students start from an empty project and must see which events are missing",
+      "status": "Accepted (user: yes, build it)",
+      "revisit": "-"
     },
     {
       "id": "D-001",
@@ -2753,12 +2771,6 @@
     {
       "id": "Q-37",
       "question": "Events: which speaker events leave the assignment (build/underground_events.csv); remove their speakers from the game (B, recommended) or only leave the list (A)?",
-      "status": "Open",
-      "answer": ""
-    },
-    {
-      "id": "Q-40",
-      "question": "Missing events of placed speakers (S-171): approve that s_drawSounds 1 also draws them in the level, in orange with \"(no event)\", and that the scene capture lists them?",
       "status": "Open",
       "answer": ""
     }
