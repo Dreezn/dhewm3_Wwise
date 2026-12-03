@@ -1940,8 +1940,8 @@
       "id": "S-172",
       "date": "2026-12-03",
       "phase": "Assignment",
-      "action": "Building D-090 on course",
-      "result": "In progress",
+      "action": "Built D-090 on course (snd_wwise.h, snd_wwise_emitter.cpp, snd_wwise_scene.cpp; local): each emitter remembers sounds without an event, a loop until it is stopped, a one-shot for its original length and at least 2 s. s_drawSounds 1 draws them in orange with \"(no event)\"; the scene capture lists them, with a new last column has_event. Tested in game in a scratch copy of the mod: 12 of 39 events in a short capture without an event, all own names; the imp door one-shot appears and disappears; the pipe flames loop is back after save and load. Found: a speaker that is triggered a second time starts again instead of stopping when its event is missing, because the game asks if something plays (not new, silent; OpenAL would stop it). Not tested: a walk, a long recording",
+      "result": "OK",
       "decision": "D-090",
       "notes": ""
     }
