@@ -1944,6 +1944,15 @@
       "result": "OK",
       "decision": "D-090",
       "notes": ""
+    },
+    {
+      "id": "S-173",
+      "date": "2026-12-04",
+      "phase": "Assignment",
+      "action": "User: swap the culled level back to the original (fully id's, own names and imp door included) and filter and structure the event data (player, weapons, menu, ...) as a Markdown tree for students",
+      "result": "In progress",
+      "decision": "D-091",
+      "notes": ""
     }
   ],
   "decisions": [
@@ -2261,6 +2270,15 @@
       "reason": "Students start from an empty project and must see which events are missing",
       "status": "Accepted (user: yes, build it)",
       "revisit": "-"
+    },
+    {
+      "id": "D-091",
+      "date": "2026-12-04",
+      "category": "Assignment",
+      "decision": "The course plays id's original Underground again: no level copy in the mod, so all speakers, id's sound names and the 8 imp door sounds return. The students get a structured event list (a tree in Markdown) to choose from",
+      "reason": "The user: many environmental sources are fine, students pick what they implement",
+      "status": "Accepted (user)",
+      "revisit": "The working copy, course_map.py and D-089 stay in local git for later edits (door, bridge, end screen)"
     },
     {
       "id": "D-001",
