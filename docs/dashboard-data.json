@@ -1949,8 +1949,8 @@
       "id": "S-173",
       "date": "2026-12-04",
       "phase": "Assignment",
-      "action": "User: swap the culled level back to the original (fully id's, own names and imp door included) and filter and structure the event data (player, weapons, menu, ...) as a Markdown tree for students",
-      "result": "In progress",
+      "action": "User: swap the culled level back to the original (fully id's, own names and imp door included) and filter and structure the event data (player, weapons, menu, ...) as a Markdown tree for students. Done: the generated level copy and course_names.sndshd are out of the mod, so the game loads id's level. tools/event_tree (course only) finds the source of each of the 297 recorded events (entityDefs, model frame commands, map keys, gui, pda, fx, scripts; room by the HUD location, reproduced from the .proc portals, checked at 2 points) and writes tools/student_package/EVENTS_Underground.md: Interface (main menu, HUD, PDA, screens) 13 + 8 menu sounds, Player 21, Weapons 19, Characters and monsters 51, Story 23, Level 170 (by room, then doors, machines, lights, physics, effects). Each line: event, loop or one-shot, 3D or 2D, first heard, number of places. All 297 listed once. Committed on course (local), not pushed",
+      "result": "Done",
       "decision": "D-091",
       "notes": ""
     }
